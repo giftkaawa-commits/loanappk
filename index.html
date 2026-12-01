@@ -1064,7 +1064,6 @@
         </section>
 
         <!-- TAB: REPORTS -->
-        <!-- Report Mode Switcher -->
 <div class="report-controls" style="margin-bottom: 16px; display: flex; gap: 8px;">
   <button type="button" id="btnGeneralReport" class="tab-btn active" onclick="switchReportType('general')">
     General Monthly Report
@@ -1073,12 +1072,10 @@
     Field Officer Report
   </button>
 </div>
-
 <!-- Filter Bar -->
 <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
   <input type="month" id="reportMonthPicker" onchange="renderActiveReport()" />
-  
-  <!-- Officer Search (Hidden when General Report is active) -->
+   <!-- Officer Search (Hidden when General Report is active) -->
   <div id="officerSearchContainer" style="display: none; flex: 1; min-width: 200px;">
     <input 
       type="text" 
@@ -1109,13 +1106,7 @@
         <th>Client</th>
         <th>Amount (UGX)</th>
         <th>Channel</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-</div>
-
-        <section id="tab-reports" hidden class="tab-content space-y-6">
+<id="tab-reports" hidden class="tab-content space-y-6">
             <div class="flex justify-between items-center border-b pb-2">
                 <h2 class="text-lg font-bold">Daily Closing Report & Summary</h2>
                 <div class="flex gap-2">

@@ -1,455 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f766e" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PMMS Loan Manager</title>
-  <link rel="manifest" id="pwa-manifest" />
-  <style>
-    :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --accent: #f59e0b;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --radius: 12px;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <meta name="theme-color" content="#0f172a"/>
+    <meta name="description" content="PMMS Enterprise Microfinance Manager"/>
+    <title>PMMS - Microfinance Management System</title>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+    <!-- Manifest & PWA Data -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiUE1NUyBNaWNyb2ZpbmFuY2UgTWFuYWdlciIsInNob3J0X25hbWUiOiJQTU1TIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBmMTcyYSIsInRoZW1lX2NvbG9yIjoiIzBmMTcyYSIsInN0YXJ0X3VybCI6Ii4iLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE5oYVhOaVRtbHdkR1Z5ZENna2RYTjBaWEpoYzNSbFpDQXRNVEV3SXlBdk1TQTZNVGd3TWlBd0lEUTBPQzB4TVRRd0xqRXdOaUF3SURFMU1TNHhNakV1TVRjNElEQWlJR1JsWm1GMWJIUWdaR0YwWVd4c2FXNWxjeUl3TURBd0lHWnZjaUF4TWpBd0lEUTBPQzB4TVRRd0xqRXdOaUF3SURFMU1TNHhNakV1TVRjNElpQjRNREl1TVRJdU1UY3dJRFE1TUMweE5qRXVNVEF3SURFd01DMHhOekl1TVRjNElEQWlJSGs5SW1oMGRIQnpPaTh2Y0dkeVlYVnNkR0Z5WlM1amIyMHZiR2x1Wld4bGRHVnpMMk5zWVhOelpYUXZhVzUwT3lCNE1ESXVNVEl1TVRjd0lEUTVNQzB4TmpFdU1UQXdJREV3TUMweE56SXVNVGM0SWlBNE1ESXVNVEl1TVRjd0lEUTVNQzB4TmpFdU1UQXdJREV3TUMweE56SXVNVGM0SWlBd01EQXdpSGNnZENCamJHRnpjejRrSUhKbGMyVjBkRzl5SnlCNE1qQXVNVGN1TlRBZ01qVTJNQ0F4TWpndU1qSXVOVEFnTWpZMElEQXlNRGtnTVRJdU5ERXVORElnTVRZd0lERXlNRGtnTVRJdU5ERXVORElpSUhkb2IyVnRaVzUwY3lCNE1qQXVNVGN1TlRBZ01qVTJNQ0F4TWpndU1qSXVOVEFnTWpZMElEQXlNRGtnTVRJdU5ERXVORElpUGljR0Z6YzNkdmNtUW1QR0p5UEM5emRtY3BQR2NnUEM5emRtY3AlM0QiLCJzaXplcyI6IjUxMng1MTIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0="/>
 
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      padding-bottom: 90px;
-    }
+    <!-- Google Fonts for expanded font options -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@400;600;700;900&family=Lato:wght@400;700;900&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700;900&family=Nunito:wght@400;600;700;900&family=Open+Sans:wght@400;600;700&family=Oswald:wght@500;700&family=Playfair+Display:wght@500;700&family=Poppins:wght@400;600;700;900&family=Raleway:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
-    header {
-      background: var(--primary);
-      color: white;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-    }
+    <style>
+        .hidden, [hidden] { display: none !important; }
+        .fallback-overlay {
+            position: fixed; inset: 0;
+            background-color: rgba(15, 23, 42, 0.98); z-index: 9999;
+            display: flex; align-items: center; justify-content: center; padding: 1rem;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #printable-area, #printable-area * { visibility: visible; }
+            #printable-area { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none !important; }
+        }
+        button, input, select, textarea { touch-action: manipulation; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .toast {
+            position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+            background: #0f172a; color: white; padding: 0.75rem 1.25rem;
+            border-radius: 0.75rem; font-size: 0.8rem; z-index: 10000;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3); max-width: 90vw;
+        }
 
-    header h1 {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
+        /* Expanded Accent Color Themes */
+        body.theme-teal { --primary-accent: #0d9488; --primary-hover: #0f766e; --primary-light: #f0fdfa; --primary-text: #0f766e; }
+        body.theme-indigo { --primary-accent: #4f46e5; --primary-hover: #4338ca; --primary-light: #eef2ff; --primary-text: #4338ca; }
+        body.theme-emerald { --primary-accent: #059669; --primary-hover: #047857; --primary-light: #ecfdf5; --primary-text: #047857; }
+        body.theme-slate { --primary-accent: #334155; --primary-hover: #1e293b; --primary-light: #f8fafc; --primary-text: #1e293b; }
+        body.theme-blue { --primary-accent: #2563eb; --primary-hover: #1d4ed8; --primary-light: #eff6ff; --primary-text: #1d4ed8; }
+        body.theme-rose { --primary-accent: #e11d48; --primary-hover: #be123c; --primary-light: #fff1f2; --primary-text: #be123c; }
+        body.theme-amber { --primary-accent: #d97706; --primary-hover: #b45309; --primary-light: #fffbeb; --primary-text: #b45309; }
+        body.theme-purple { --primary-accent: #9333ea; --primary-hover: #7e22ce; --primary-light: #faf5ff; --primary-text: #7e22ce; }
+        body.theme-cyan { --primary-accent: #0891b2; --primary-hover: #0e7490; --primary-light: #ecfeff; --primary-text: #0e7490; }
+        body.theme-orange { --primary-accent: #ea580c; --primary-hover: #c2410c; --primary-light: #fff7ed; --primary-text: #c2410c; }
+        body.theme-crimson { --primary-accent: #dc2626; --primary-hover: #b91c1c; --primary-light: #fef2f2; --primary-text: #b91c1c; }
+        body.theme-forest { --primary-accent: #15803d; --primary-hover: #166534; --primary-light: #f0fdf4; --primary-text: #166534; }
+        body.theme-navy { --primary-accent: #1e3a8a; --primary-hover: #172554; --primary-light: #eff6ff; --primary-text: #1e3a8a; }
+        body.theme-gold { --primary-accent: #ca8a04; --primary-hover: #a16207; --primary-light: #fefce8; --primary-text: #a16207; }
+        body.theme-magenta { --primary-accent: #c026d3; --primary-hover: #a21caf; --primary-light: #fdf4ff; --primary-text: #a21caf; }
 
-    .header-sub {
-      font-size: 0.72rem;
-      opacity: 0.85;
-    }
+        /* Expanded Font Families */
+        body.font-sans { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body.font-serif { font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif; }
+        body.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        body.font-inter { font-family: 'Inter', sans-serif; }
+        body.font-poppins { font-family: 'Poppins', sans-serif; }
+        body.font-roboto { font-family: 'Roboto', sans-serif; }
+        body.font-montserrat { font-family: 'Montserrat', sans-serif; }
+        body.font-lato { font-family: 'Lato', sans-serif; }
+        body.font-opensans { font-family: 'Open Sans', sans-serif; }
+        body.font-nunito { font-family: 'Nunito', sans-serif; }
+        body.font-raleway { font-family: 'Raleway', sans-serif; }
+        body.font-merriweather { font-family: 'Merriweather', serif; }
+        body.font-playfair { font-family: 'Playfair Display', serif; }
+        body.font-oswald { font-family: 'Oswald', sans-serif; }
+        body.font-firacode { font-family: 'Fira Code', monospace; }
 
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+        .dyn-bg { background-color: var(--primary-accent) !important; }
+        .dyn-bg:hover { background-color: var(--primary-hover) !important; }
+        .dyn-text { color: var(--primary-accent) !important; }
+        .dyn-border { border-color: var(--primary-accent) !important; }
 
-    .theme-picker {
-      display: flex;
-      gap: 5px;
-    }
+        /* Reference Aging & PAR Table Styling */
+        .aging-sheet-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            background: #ffffff;
+            color: #0f172a;
+        }
+        .aging-sheet-table th {
+            background-color: #00ffff;
+            color: #000000;
+            font-weight: 700;
+            border: 1px solid #0f172a;
+            padding: 6px 7px;
+            text-align: left;
+            vertical-align: middle;
+            line-height: 1.2;
+        }
+        .aging-sheet-table th.col-deadline-hdr {
+            background-color: #ffffff;
+            color: #000000;
+        }
+        .aging-sheet-table td {
+            border: 1px solid #475569;
+            padding: 5px 7px;
+            vertical-align: middle;
+            line-height: 1.25;
+        }
+        .aging-sheet-table tr.group-banner-active td {
+            background-color: #f8fafc;
+            font-weight: 700;
+        }
+        .aging-sheet-table tr.group-banner-bucket td {
+            background-color: #f1f5f9;
+            font-weight: 700;
+        }
+        .aging-sheet-table tr.group-subtotal-row td {
+            background-color: #ecfeff;
+            font-weight: 700;
+            border-top: 1.5px solid #0f172a;
+        }
 
-    .theme-dot {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid white;
-      cursor: pointer;
-    }
+        /* Thermal Statement Slip Preview */
+        .thermal-statement-slip {
+            font-family: 'Courier New', Courier, monospace;
+            background: #fffdf9;
+            color: #111827;
+            border: 1px dashed #94a3b8;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+            max-width: 390px;
+            margin: 0 auto;
+            padding: 18px 16px;
+            font-size: 12px;
+            line-height: 1.4;
+            white-space: pre;
+            overflow-x: auto;
+        }
+    </style>
 
-    .admin-pill {
-      background: rgba(255, 255, 255, 0.18);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 5px 10px;
-      border-radius: 99px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .admin-pill.unlocked {
-      background: #fef08a;
-      color: #1e293b;
-      border-color: #fef08a;
-    }
-
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      padding: 10px 14px;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      padding: 10px 4px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-align: center;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: white;
-      border-color: var(--primary);
-    }
-
-    .container {
-      max-width: 880px;
-      margin: 0 auto;
-      padding: 14px;
-    }
-
-    .section {
-      display: none;
-    }
-
-    .section.active {
-      display: block;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    @media (min-width: 640px) {
-      .stats-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .stat-card {
-      background: var(--card);
-      padding: 13px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    .stat-label {
-      font-size: 0.7rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .stat-value {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-top: 4px;
-      color: var(--primary);
-    }
-
-    .card {
-      background: var(--card);
-      padding: 15px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-
-    .card h2 {
-      font-size: 0.98rem;
-      margin-bottom: 12px;
-      color: var(--primary-dark);
-    }
-
-    .form-group {
-      margin-bottom: 11px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--text);
-    }
-
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.92rem;
-      background: #fff;
-    }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .row-3 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 640px) {
-      .row-3 {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .btn {
-      width: 100%;
-      padding: 11px 14px;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    .btn:active {
-      opacity: 0.85;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: white;
-    }
-
-    .btn-secondary {
-      background: #334155;
-      color: white;
-    }
-
-    .btn-whatsapp {
-      background: #25d366;
-      color: white;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.76rem;
-      border-radius: 6px;
-      width: auto;
-      display: inline-block;
-    }
-
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--primary);
-      color: var(--primary);
-    }
-
-    .loan-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 11px;
-    }
-
-    .loan-item.overdue {
-      border-left: 4px solid var(--danger);
-    }
-
-    .loan-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 6px;
-      gap: 8px;
-    }
-
-    .client-name {
-      font-weight: 700;
-      font-size: 0.98rem;
-    }
-
-    .badge {
-      font-size: 0.7rem;
-      padding: 3px 8px;
-      border-radius: 99px;
-      font-weight: 600;
-    }
-
-    .badge-active {
-      background: #fef3c7;
-      color: #b45309;
-    }
-
-    .badge-paid {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .badge-overdue {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .loan-meta {
-      font-size: 0.81rem;
-      color: var(--muted);
-      line-height: 1.55;
-      margin-bottom: 8px;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: var(--border);
-      border-radius: 4px;
-      overflow: hidden;
-      margin: 8px 0;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--success);
-      transition: width 0.3s ease;
-    }
-
-    .loan-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
-    .tx-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.84rem;
-    }
-
-    .tx-item:last-child {
-      border-bottom: none;
-    }
-
-    .status-note {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: var(--card);
-      width: 100%;
-      max-width: 520px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-    }
-
-    .install-banner {
-      display: none;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      color: #065f46;
-      padding: 10px 14px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-      font-size: 0.82rem;
-      justify-content: space-between;
-      align-items: center;
-    }
-  </style>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- jsPDF & AutoTable CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body>
+<body class="theme-teal bg-slate-100 text-slate-800 font-sans min-h-screen pb-28 md:pb-12">
 
-  <header>
-    <div>
-      <h1>PMMS Loan Manager</h1>
-      <div class="header-sub" id="active-branch-label">Branch: Main Branch</div>
-    </div>
-    <div class="header-controls">
-      <div class="theme-picker" title="Switch Theme">
-        <div class="theme-dot" style="background:#0f766e" onclick="setTheme('#0f766e', '#115e59')"></div>
-        <div class="theme-dot" style="background:#1d4ed8" onclick="setTheme('#1d4ed8', '#1e40af')"></div>
-        <div class="theme-dot" style="background:#7c3aed" onclick="setTheme('#7c3aed', '#5b21b6')"></div>
-        <div class="theme-dot" style="background:#be123c" onclick="setTheme('#be123c', '#9f1239')"></div>
-      </div>
-      <button id="admin-toggle-btn" class="admin-pill" onclick="toggleAdminMode()">🔒 Admin</button>
-    </div>
-  </header>
-
-  <nav class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab('dashboard', this)">Dashboard</button>
-    <button class="tab-btn" onclick="switchTab('new-loan', this)">+ New Loan</button>
-    <button class="tab-btn" onclick="switchTab('clients', this)">Clients</button>
-    <button class="tab-btn" onclick="switchTab('reports', this)">Reports</button>
-  </nav>
-
-  <div class="container">
-
-    <div id="install-banner" class="install-banner">
-      <span>Install PMMS on your home screen for offline use.</span>
-      <button class="btn-sm btn-primary" onclick="installPWA()">Install</button>
+    <!-- Offline Banner -->
+    <div id="offline-banner" hidden class="fixed top-0 inset-x-0 bg-amber-600 text-white text-center text-xs py-1.5 z-[60] font-bold">
+        <i class="fa-solid fa-wifi-slash mr-1"></i> You are offline — Offline IndexedDB storage active
     </div>
 
-    <!-- DASHBOARD TAB -->
-    <div id="dashboard" class="section active">
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">Total Disbursed</div>
-          <div class="stat-value" id="stat-disbursed">UGX 0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Total Collected</div>
-          <div class="stat-value" style="color: var(--success);" id="stat-collected">UGX 0</div>
+    <!-- AUTH OVERLAY -->
+    <div id="auth-overlay" class="fallback-overlay">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-sm text-center space-y-4 shadow-2xl">
+            <div class="w-14 h-14 dyn-bg text-white rounded-full flex items-center justify-center mx-auto text-2xl font-bold shadow-inner">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
     

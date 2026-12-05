@@ -1,107 +1,67 @@
-class GridPMM {
-  constructor(cols, rows, cellSize = 16) {
-    this.cols = cols;
-    this.rows = rows;
-    this.cellSize = cellSize;
-    const size = cols * rows;
-    this.mass = new Float32Array(size);
-    this.vx = new Float32Array(size);
-    this.vy = new Float32Array(size);
-    this.particles = [];
+class PMMS {
+  constructor() {
+    this.assets = new Map();
+    this.workOrders = [];
   }
 
-  addParticle(x, y, vx = 0, vy = 0, mass = 1) {
-    this.particles.push({ x, y, vx, vy, mass });
+  registerAsset({ id, name, intervalDays, lastServiced }) {
+    this.assets.set(id, {
+      id,
+      name,
+      intervalDays,
+      lastServiced: new Date(lastServiced),
+      status: "operational"
+    });
   }
 
-  idx(c, r) {
-    return r * this.cols + c;
+  getNextDueDate(asset) {
+    const due = new Date(asset.lastServiced);
+    due.setDate(due.getDate() + asset.intervalDays);
+    return due;
   }
 
-  step(dt, gravity = 300) {
-    this.mass.fill(0);
-    this.vx.fill(0);
-    this.vy.fill(0);
+  generateDueWorkOrders(referenceDate = new Date()) {
+    const generated = [];
+    for (const asset of this.assets.values()) {
+      const dueDate = this.getNextDueDate(asset);
+      const alreadyOpen = this.workOrders.some(
+        wo => wo.assetId === asset.id && wo.status === "open"
+      );
 
-    // 1. P2G: bilinear weights onto grid nodes
-    for (const p of this.particles) {
-      const gx = p.x / this.cellSize - 0.5;
-      const gy = p.y / this.cellSize - 0.5;
-      const c0 = Math.floor(gx);
-      const r0 = Math.floor(gy);
-      const tx = gx - c0;
-      const ty = gy - r0;
-
-      const weights = [
-        [c0, r0, (1 - tx) * (1 - ty)],
-        [c0 + 1, r0, tx * (1 - ty)],
-        [c0, r0 + 1, (1 - tx) * ty],
-        [c0 + 1, r0 + 1, tx * ty],
-      ];
-
-      for (const [c, r, w] of weights) {
-        if (c >= 0 && c < this.cols && r >= 0 && r < this.rows && w > 0) {
-          const i = this.idx(c, r);
-          const mw = p.mass * w;
-          this.mass[i] += mw;
-          this.vx[i] += mw * p.vx;
-          this.vy[i] += mw * p.vy;
-        }
+      if (dueDate <= referenceDate && !alreadyOpen) {
+        const wo = {
+          woId: `WO-${this.workOrders.length + 1}`,
+          assetId: asset.id,
+          assetName: asset.name,
+          dueDate: dueDate.toISOString().split("T")[0],
+          status: "open"
+        };
+        this.workOrders.push(wo);
+        generated.push(wo);
       }
     }
+    return generated;
+  }
 
-    // 2. Normalize velocities & apply gravity + walls
-    for (let r = 0; r < this.rows; r++) {
-      for (let c = 0; c < this.cols; c++) {
-        const i = this.idx(c, r);
-        if (this.mass[i] > 0) {
-          this.vx[i] /= this.mass[i];
-          this.vy[i] /= this.mass[i] - gravity * dt;
-        }
-        if (c === 0 || c === this.cols - 1) this.vx[i] = 0;
-        if (r === 0 || r === this.rows - 1) this.vy[i] = 0;
-      }
+  completeWorkOrder(woId, completedDate = new Date()) {
+    const wo = this.workOrders.find(w => w.woId === woId);
+    if (!wo) throw new Error(`Work order ${woId} not found`);
+
+    wo.status = "completed";
+    wo.completedDate = new Date(completedDate).toISOString().split("T")[0];
+
+    const asset = this.assets.get(wo.assetId);
+    if (asset) {
+      asset.lastServiced = new Date(completedDate);
     }
-
-    // 3. G2P & advect particles
-    const maxW = (this.cols - 1) * this.cellSize;
-    const maxH = (this.rows - 1) * this.cellSize;
-
-    for (const p of this.particles) {
-      const gx = p.x / this.cellSize - 0.5;
-      const gy = p.y / this.cellSize - 0.5;
-      const c0 = Math.floor(gx);
-      const r0 = Math.floor(gy);
-      const tx = gx - c0;
-      const ty = gy - r0;
-
-      const weights = [
-        [c0, r0, (1 - tx) * (1 - ty)],
-        [c0 + 1, r0, tx * (1 - ty)],
-        [c0, r0 + 1, (1 - tx) * ty],
-        [c0 + 1, r0 + 1, tx * ty],
-      ];
-
-      let nvx = 0;
-      let nvy = 0;
-      let wSum = 0;
-
-      for (const [c, r, w] of weights) {
-        if (c >= 0 && c < this.cols && r >= 0 && r < this.rows && w > 0) {
-          const i = this.idx(c, r);
-          nvx += this.vx[i] * w;
-          nvy += this.vy[i] * w;
-          wSum += w;
-        }
-      }
-
-      if (wSum > 0) {
-        p.vx = nvx / wSum;
-        p.vy = nvy / wSum;
-      }
-
-      p.x = Math.max(0, Math.min(maxW, p.x + p.vx * dt));
-      p.y = Math.max(0, Math.min(maxH, p.y + p.vy * dt));
-    }
+    return wo;
   }
 }
+
+// Example usage
+const system = new PMMS();
+system.registerAsset({ id: "GEN-01", name: "Backup Generator", intervalDays: 30, lastServiced: "2026-11-01" });
+system.registerAsset({ id: "HVAC-02", name: "Chiller Unit 2", intervalDays: 90, lastServiced: "2026-10-15" });
+
+console.log("Generated Work Orders:", system.generateDueWorkOrders(new Date("2026-12-05")));
+console.log("Completed:", system.completeWorkOrder("WO-1", "2026-12-05"));

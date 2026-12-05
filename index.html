@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f766e" />
-  <title>Microfinance Loan Manager</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PMMS Loan Manager</title>
+  <link rel="manifest" id="pwa-manifest" />
   <style>
     :root {
       --primary: #0f766e;
@@ -30,52 +34,79 @@
     body {
       background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 80px;
+      padding-bottom: 90px;
     }
 
     header {
       background: var(--primary);
       color: white;
-      padding: 16px 20px;
+      padding: 14px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
     }
 
     header h1 {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 700;
+    }
+
+    .header-sub {
+      font-size: 0.72rem;
+      opacity: 0.85;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .theme-picker {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
 
     .theme-dot {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       border: 2px solid white;
       cursor: pointer;
     }
 
-    /* Button-Styled Navigation Tabs */
+    .admin-pill {
+      background: rgba(255, 255, 255, 0.18);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .admin-pill.unlocked {
+      background: #fef08a;
+      color: #1e293b;
+      border-color: #fef08a;
+    }
+
     .nav-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      padding: 12px 16px;
+      padding: 10px 14px;
       background: var(--card);
       border-bottom: 1px solid var(--border);
     }
 
     .tab-btn {
-      padding: 10px 6px;
+      padding: 10px 4px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
@@ -94,9 +125,9 @@
     }
 
     .container {
-      max-width: 800px;
+      max-width: 880px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px;
     }
 
     .section {
@@ -107,58 +138,62 @@
       display: block;
     }
 
-    /* Stats Grid */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
     }
 
     .stat-card {
       background: var(--card);
-      padding: 14px;
+      padding: 13px;
       border-radius: var(--radius);
       border: 1px solid var(--border);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
     .stat-label {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
 
     .stat-value {
-      font-size: 1.1rem;
+      font-size: 1rem;
       font-weight: 700;
       margin-top: 4px;
       color: var(--primary);
     }
 
-    /* Cards & Forms */
     .card {
       background: var(--card);
-      padding: 16px;
+      padding: 15px;
       border-radius: var(--radius);
       border: 1px solid var(--border);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .card h2 {
-      font-size: 1rem;
-      margin-bottom: 14px;
+      font-size: 0.98rem;
+      margin-bottom: 12px;
       color: var(--primary-dark);
     }
 
     .form-group {
-      margin-bottom: 12px;
+      margin-bottom: 11px;
     }
 
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       margin-bottom: 4px;
       color: var(--text);
@@ -169,7 +204,7 @@
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       background: #fff;
     }
 
@@ -184,12 +219,24 @@
       gap: 10px;
     }
 
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .row-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
     .btn {
       width: 100%;
-      padding: 12px;
+      padding: 11px 14px;
       border: none;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       transition: opacity 0.2s;
@@ -204,15 +251,19 @@
       color: white;
     }
 
+    .btn-secondary {
+      background: #334155;
+      color: white;
+    }
+
     .btn-whatsapp {
       background: #25d366;
       color: white;
-      margin-top: 8px;
     }
 
     .btn-sm {
       padding: 6px 10px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       border-radius: 6px;
       width: auto;
       display: inline-block;
@@ -224,29 +275,33 @@
       color: var(--primary);
     }
 
-    /* Loan List Items */
     .loan-item {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
+    }
+
+    .loan-item.overdue {
+      border-left: 4px solid var(--danger);
     }
 
     .loan-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      gap: 8px;
     }
 
     .client-name {
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
 
     .badge {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       padding: 3px 8px;
       border-radius: 99px;
       font-weight: 600;
@@ -262,11 +317,16 @@
       color: #15803d;
     }
 
+    .badge-overdue {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
     .loan-meta {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--muted);
-      line-height: 1.5;
-      margin-bottom: 10px;
+      line-height: 1.55;
+      margin-bottom: 8px;
     }
 
     .progress-bar {
@@ -291,33 +351,80 @@
       margin-top: 10px;
     }
 
-    .search-bar {
-      margin-bottom: 14px;
-    }
-
     .tx-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     .tx-item:last-child {
       border-bottom: none;
+    }
+
+    .status-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .install-banner {
+      display: none;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      justify-content: space-between;
+      align-items: center;
     }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>Loan Manager</h1>
-    <div class="theme-picker" title="Switch Theme">
-      <div class="theme-dot" style="background:#0f766e" onclick="setTheme('#0f766e', '#115e59')"></div>
-      <div class="theme-dot" style="background:#1d4ed8" onclick="setTheme('#1d4ed8', '#1e40af')"></div>
-      <div class="theme-dot" style="background:#7c3aed" onclick="setTheme('#7c3aed', '#5b21b6')"></div>
-      <div class="theme-dot" style="background:#be123c" onclick="setTheme('#be123c', '#9f1239')"></div>
+    <div>
+      <h1>PMMS Loan Manager</h1>
+      <div class="header-sub" id="active-branch-label">Branch: Main Branch</div>
+    </div>
+    <div class="header-controls">
+      <div class="theme-picker" title="Switch Theme">
+        <div class="theme-dot" style="background:#0f766e" onclick="setTheme('#0f766e', '#115e59')"></div>
+        <div class="theme-dot" style="background:#1d4ed8" onclick="setTheme('#1d4ed8', '#1e40af')"></div>
+        <div class="theme-dot" style="background:#7c3aed" onclick="setTheme('#7c3aed', '#5b21b6')"></div>
+        <div class="theme-dot" style="background:#be123c" onclick="setTheme('#be123c', '#9f1239')"></div>
+      </div>
+      <button id="admin-toggle-btn" class="admin-pill" onclick="toggleAdminMode()">🔒 Admin</button>
     </div>
   </header>
 
@@ -330,6 +437,11 @@
 
   <div class="container">
 
+    <div id="install-banner" class="install-banner">
+      <span>Install PMMS on your home screen for offline use.</span>
+      <button class="btn-sm btn-primary" onclick="installPWA()">Install</button>
+    </div>
+
     <!-- DASHBOARD TAB -->
     <div id="dashboard" class="section active">
       <div class="stats-grid">
@@ -338,73 +450,6 @@
           <div class="stat-value" id="stat-disbursed">UGX 0</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Expected Return</div>
-          <div class="stat-value" id="stat-expected">UGX 0</div>
-        </div>
-        <div class="stat-card">
           <div class="stat-label">Total Collected</div>
           <div class="stat-value" style="color: var(--success);" id="stat-collected">UGX 0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Outstanding</div>
-          <div class="stat-value" style="color: var(--danger);" id="stat-balance">UGX 0</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Quick Payment Collection</h2>
-        <form id="payment-form" onsubmit="recordPayment(event)">
-          <div class="form-group">
-            <label>Select Active Client</label>
-            <select id="pay-loan-id" required></select>
-          </div>
-          <div class="row-2">
-            <div class="form-group">
-              <label>Amount Paid (UGX)</label>
-              <input type="number" id="pay-amount" min="500" required placeholder="e.g. 20000" />
-            </div>
-            <div class="form-group">
-              <label>Channel</label>
-              <select id="pay-channel">
-                <option value="Cash">Cash</option>
-                <option value="Mobile Money">Mobile Money</option>
-              </select>
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary">Record Payment</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Recent Transactions</h2>
-        <div id="recent-tx-list"></div>
-      </div>
-    </div>
-
-    <!-- NEW LOAN TAB -->
-    <div id="new-loan" class="section">
-      <div class="card">
-        <h2>Register Client & Disburse Loan</h2>
-        <form id="loan-form" onsubmit="createLoan(event)">
-          <div class="form-group">
-            <label>Client Full Name</label>
-            <input type="text" id="client-name" required placeholder="e.g. Mukasa Kato" />
-          </div>
-          <div class="row-2">
-            <div class="form-group">
-              <label>Client Phone</label>
-              <input type="tel" id="client-phone" required placeholder="0770000000" />
-            </div>
-            <div class="form-group">
-              <label>Field Officer</label>
-              <input type="text" id="field-officer" required placeholder="Officer Name" />
-            </div>
-          </div>
-          <div class="row-2">
-            <div class="form-group">
-              <label>Guarantor Name</label>
-              <input type="text" id="guarantor-name" required placeholder="Guarantor Name" />
-            </div>
-            <div class="form-group">
-              <label>Guarantor Phone</label>
-              <input type="tel" id
+    

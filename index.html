@@ -1,67 +1,203 @@
-class PMMS {
-  constructor() {
-    this.assets = new Map();
-    this.workOrders = [];
-  }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>2D PMMS Simulation</title>
+  <style>
+    body { margin: 0; background: #111; color: #eee; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; }
+    canvas { border: 1px solid #444; margin-top: 16px; background: #181818; }
+    .controls { margin-top: 10px; display: flex; gap: 12px; }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <button id="resetBtn">Reset Particles</button>
+    <span>Click & drag on canvas to stir</span>
+  </div>
+  <canvas id="sim" width="640" height="480"></canvas>
 
-  registerAsset({ id, name, intervalDays, lastServiced }) {
-    this.assets.set(id, {
-      id,
-      name,
-      intervalDays,
-      lastServiced: new Date(lastServiced),
-      status: "operational"
-    });
-  }
+  <script>
+    class ParticleMeshSim {
+      constructor(width, height, cellSize = 16) {
+        this.width = width;
+        this.height = height;
+        this.cellSize = cellSize;
+        this.cols = Math.floor(width / cellSize);
+        this.rows = Math.floor(height / cellSize);
 
-  getNextDueDate(asset) {
-    const due = new Date(asset.lastServiced);
-    due.setDate(due.getDate() + asset.intervalDays);
-    return due;
-  }
+        const size = this.cols * this.rows;
+        this.mass = new Float32Array(size);
+        this.vx = new Float32Array(size);
+        this.vy = new Float32Array(size);
+        this.prevVx = new Float32Array(size);
+        this.prevVy = new Float32Array(size);
+        this.particles = [];
+      }
 
-  generateDueWorkOrders(referenceDate = new Date()) {
-    const generated = [];
-    for (const asset of this.assets.values()) {
-      const dueDate = this.getNextDueDate(asset);
-      const alreadyOpen = this.workOrders.some(
-        wo => wo.assetId === asset.id && wo.status === "open"
-      );
+      initBlock(count = 450) {
+        this.particles = [];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: 80 + Math.random() * 200,
+            y: 60 + Math.random() * 200,
+            vx: 0,
+            vy: 0,
+            mass: 1
+          });
+        }
+      }
 
-      if (dueDate <= referenceDate && !alreadyOpen) {
-        const wo = {
-          woId: `WO-${this.workOrders.length + 1}`,
-          assetId: asset.id,
-          assetName: asset.name,
-          dueDate: dueDate.toISOString().split("T")[0],
-          status: "open"
-        };
-        this.workOrders.push(wo);
-        generated.push(wo);
+      idx(c, r) {
+        return r * this.cols + c;
+      }
+
+      step(dt = 1 / 60, gravity = 420, flipRatio = 0.88) {
+        this.mass.fill(0);
+        this.vx.fill(0);
+        this.vy.fill(0);
+
+        // 1. Particle-to-Grid (P2G)
+        for (const p of this.particles) {
+          const gx = p.x / this.cellSize - 0.5;
+          const gy = p.y / this.cellSize - 0.5;
+          const c0 = Math.floor(gx);
+          const r0 = Math.floor(gy);
+          const tx = gx - c0;
+          const ty = gy - r0;
+
+          const weights = [
+            [c0, r0, (1 - tx) * (1 - ty)],
+            [c0 + 1, r0, tx * (1 - ty)],
+            [c0, r0 + 1, (1 - tx) * ty],
+            [c0 + 1, r0 + 1, tx * ty],
+          ];
+
+          for (const [c, r, w] of weights) {
+            if (c >= 0 && c < this.cols && r >= 0 && r < this.rows && w > 0) {
+              const i = this.idx(c, r);
+              const mw = p.mass * w;
+              this.mass[i] += mw;
+              this.vx[i] += mw * p.vx;
+              this.vy[i] += mw * p.vy;
+            }
+          }
+        }
+
+        // 2. Grid Forces & Boundary Conditions
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) {
+            const i = this.idx(c, r);
+            if (this.mass[i] > 0) {
+              this.vx[i] /= this.mass[i];
+              this.vy[i] = this.vy[i] / this.mass[i] + gravity * dt;
+
+              // Simple density repulsion to prevent total collapse
+              if (this.mass[i] > 3.5) {
+                const push = (this.mass[i] - 3.5) * 40 * dt;
+                if (c > 0) this.vx[this.idx(c - 1, r)] -= push;
+                if (c < this.cols - 1) this.vx[this.idx(c + 1, r)] += push;
+                if (r > 0) this.vy[this.idx(c, r - 1)] -= push;
+                if (r < this.rows - 1) this.vy[this.idx(c, r + 1)] += push;
+              }
+            }
+
+            if (c <= 0 || c >= this.cols - 1) this.vx[i] = 0;
+            if (r <= 0 || r >= this.rows - 1) this.vy[i] = 0;
+
+            this.prevVx[i] = this.vx[i];
+            this.prevVy[i] = this.vy[i];
+          }
+        }
+
+        // 3. Grid-to-Particle (G2P) & Advection
+        const pad = this.cellSize;
+        for (const p of this.particles) {
+          const gx = p.x / this.cellSize - 0.5;
+          const gy = p.y / this.cellSize - 0.5;
+          const c0 = Math.floor(gx);
+          const r0 = Math.floor(gy);
+          const tx = gx - c0;
+          const ty = gy - r0;
+
+          const weights = [
+            [c0, r0, (1 - tx) * (1 - ty)],
+            [c0 + 1, r0, tx * (1 - ty)],
+            [c0, r0 + 1, (1 - tx) * ty],
+            [c0 + 1, r0 + 1, tx * ty],
+          ];
+
+          let picVx = 0, picVy = 0, wSum = 0;
+          for (const [c, r, w] of weights) {
+            if (c >= 0 && c < this.cols && r >= 0 && r < this.rows && w > 0) {
+              const i = this.idx(c, r);
+              picVx += this.vx[i] * w;
+              picVy += this.vy[i] * w;
+              wSum += w;
+            }
+          }
+
+          if (wSum > 0) {
+            picVx /= wSum;
+            picVy /= wSum;
+            p.vx = (1 - flipRatio) * picVx + flipRatio * (p.vx * 0.99 + (picVx - p.vx) * 0.5);
+            p.vy = (1 - flipRatio) * picVy + flipRatio * (p.vy * 0.99 + (picVy - p.vy) * 0.5);
+          }
+
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          if (p.x < pad) { p.x = pad; p.vx *= -0.4; }
+          if (p.x > this.width - pad) { p.x = this.width - pad; p.vx *= -0.4; }
+          if (p.y < pad) { p.y = pad; p.vy *= -0.4; }
+          if (p.y > this.height - pad) { p.y = this.height - pad; p.vy *= -0.4; }
+        }
       }
     }
-    return generated;
-  }
 
-  completeWorkOrder(woId, completedDate = new Date()) {
-    const wo = this.workOrders.find(w => w.woId === woId);
-    if (!wo) throw new Error(`Work order ${woId} not found`);
+    const canvas = document.getElementById("sim");
+    const ctx = canvas.getContext("2d");
+    const sim = new ParticleMeshSim(canvas.width, canvas.height, 16);
+    sim.initBlock();
 
-    wo.status = "completed";
-    wo.completedDate = new Date(completedDate).toISOString().split("T")[0];
+    let pointer = { down: false, x: 0, y: 0, px: 0, py: 0 };
+    canvas.addEventListener("pointerdown", e => {
+      const rect = canvas.getBoundingClientRect();
+      pointer = { down: true, x: e.clientX - rect.left, y: e.clientY - rect.top, px: e.clientX - rect.left, py: e.clientY - rect.top };
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!pointer.down) return;
+      const rect = canvas.getBoundingClientRect();
+      pointer.px = pointer.x;
+      pointer.py = pointer.y;
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
 
-    const asset = this.assets.get(wo.assetId);
-    if (asset) {
-      asset.lastServiced = new Date(completedDate);
+      for (const p of sim.particles) {
+        const dx = p.x - pointer.x;
+        const dy = p.y - pointer.y;
+        if (dx * dx + dy * dy < 2500) {
+          p.vx += (pointer.x - pointer.px) * 12;
+          p.vy += (pointer.y - pointer.py) * 12;
+        }
+      }
+    });
+    window.addEventListener("pointerup", () => { pointer.down = false; });
+    document.getElementById("resetBtn").addEventListener("click", () => sim.initBlock());
+
+    function loop() {
+      sim.step();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (const p of sim.particles) {
+        const speed = Math.hypot(p.vx, p.vy);
+        ctx.fillStyle = `hsl(${Math.max(190, 220 - speed * 0.15)}, 85%, 60%)`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(loop);
     }
-    return wo;
-  }
-}
-
-// Example usage
-const system = new PMMS();
-system.registerAsset({ id: "GEN-01", name: "Backup Generator", intervalDays: 30, lastServiced: "2026-11-01" });
-system.registerAsset({ id: "HVAC-02", name: "Chiller Unit 2", intervalDays: 90, lastServiced: "2026-10-15" });
-
-console.log("Generated Work Orders:", system.generateDueWorkOrders(new Date("2026-12-05")));
-console.log("Completed:", system.completeWorkOrder("WO-1", "2026-12-05"));
+    loop();
+  </script>
+</body>
+</html>

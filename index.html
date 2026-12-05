@@ -2,202 +2,409 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>2D PMMS Simulation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Microfinance Loan Manager</title>
   <style>
-    body { margin: 0; background: #111; color: #eee; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; }
-    canvas { border: 1px solid #444; margin-top: 16px; background: #181818; }
-    .controls { margin-top: 10px; display: flex; gap: 12px; }
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 80px;
+    }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .theme-picker {
+      display: flex;
+      gap: 6px;
+    }
+
+    .theme-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid white;
+      cursor: pointer;
+    }
+
+    /* Button-Styled Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 10px 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--primary);
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 14px;
+      color: var(--primary-dark);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn:active {
+      opacity: 0.85;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-whatsapp {
+      background: #25d366;
+      color: white;
+      margin-top: 8px;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      width: auto;
+      display: inline-block;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+
+    /* Loan List Items */
+    .loan-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .loan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .client-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    .badge-active {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .badge-paid {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .loan-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      transition: width 0.3s ease;
+    }
+
+    .loan-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .search-bar {
+      margin-bottom: 14px;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+    }
   </style>
 </head>
 <body>
-  <div class="controls">
-    <button id="resetBtn">Reset Particles</button>
-    <span>Click & drag on canvas to stir</span>
-  </div>
-  <canvas id="sim" width="640" height="480"></canvas>
 
-  <script>
-    class ParticleMeshSim {
-      constructor(width, height, cellSize = 16) {
-        this.width = width;
-        this.height = height;
-        this.cellSize = cellSize;
-        this.cols = Math.floor(width / cellSize);
-        this.rows = Math.floor(height / cellSize);
+  <header>
+    <h1>Loan Manager</h1>
+    <div class="theme-picker" title="Switch Theme">
+      <div class="theme-dot" style="background:#0f766e" onclick="setTheme('#0f766e', '#115e59')"></div>
+      <div class="theme-dot" style="background:#1d4ed8" onclick="setTheme('#1d4ed8', '#1e40af')"></div>
+      <div class="theme-dot" style="background:#7c3aed" onclick="setTheme('#7c3aed', '#5b21b6')"></div>
+      <div class="theme-dot" style="background:#be123c" onclick="setTheme('#be123c', '#9f1239')"></div>
+    </div>
+  </header>
 
-        const size = this.cols * this.rows;
-        this.mass = new Float32Array(size);
-        this.vx = new Float32Array(size);
-        this.vy = new Float32Array(size);
-        this.prevVx = new Float32Array(size);
-        this.prevVy = new Float32Array(size);
-        this.particles = [];
-      }
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard', this)">Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('new-loan', this)">+ New Loan</button>
+    <button class="tab-btn" onclick="switchTab('clients', this)">Clients</button>
+    <button class="tab-btn" onclick="switchTab('reports', this)">Reports</button>
+  </nav>
 
-      initBlock(count = 450) {
-        this.particles = [];
-        for (let i = 0; i < count; i++) {
-          this.particles.push({
-            x: 80 + Math.random() * 200,
-            y: 60 + Math.random() * 200,
-            vx: 0,
-            vy: 0,
-            mass: 1
-          });
-        }
-      }
+  <div class="container">
 
-      idx(c, r) {
-        return r * this.cols + c;
-      }
+    <!-- DASHBOARD TAB -->
+    <div id="dashboard" class="section active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Disbursed</div>
+          <div class="stat-value" id="stat-disbursed">UGX 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Expected Return</div>
+          <div class="stat-value" id="stat-expected">UGX 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Collected</div>
+          <div class="stat-value" style="color: var(--success);" id="stat-collected">UGX 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Outstanding</div>
+          <div class="stat-value" style="color: var(--danger);" id="stat-balance">UGX 0</div>
+        </div>
+      </div>
 
-      step(dt = 1 / 60, gravity = 420, flipRatio = 0.88) {
-        this.mass.fill(0);
-        this.vx.fill(0);
-        this.vy.fill(0);
+      <div class="card">
+        <h2>Quick Payment Collection</h2>
+        <form id="payment-form" onsubmit="recordPayment(event)">
+          <div class="form-group">
+            <label>Select Active Client</label>
+            <select id="pay-loan-id" required></select>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Amount Paid (UGX)</label>
+              <input type="number" id="pay-amount" min="500" required placeholder="e.g. 20000" />
+            </div>
+            <div class="form-group">
+              <label>Channel</label>
+              <select id="pay-channel">
+                <option value="Cash">Cash</option>
+                <option value="Mobile Money">Mobile Money</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Record Payment</button>
+        </form>
+      </div>
 
-        // 1. Particle-to-Grid (P2G)
-        for (const p of this.particles) {
-          const gx = p.x / this.cellSize - 0.5;
-          const gy = p.y / this.cellSize - 0.5;
-          const c0 = Math.floor(gx);
-          const r0 = Math.floor(gy);
-          const tx = gx - c0;
-          const ty = gy - r0;
+      <div class="card">
+        <h2>Recent Transactions</h2>
+        <div id="recent-tx-list"></div>
+      </div>
+    </div>
 
-          const weights = [
-            [c0, r0, (1 - tx) * (1 - ty)],
-            [c0 + 1, r0, tx * (1 - ty)],
-            [c0, r0 + 1, (1 - tx) * ty],
-            [c0 + 1, r0 + 1, tx * ty],
-          ];
-
-          for (const [c, r, w] of weights) {
-            if (c >= 0 && c < this.cols && r >= 0 && r < this.rows && w > 0) {
-              const i = this.idx(c, r);
-              const mw = p.mass * w;
-              this.mass[i] += mw;
-              this.vx[i] += mw * p.vx;
-              this.vy[i] += mw * p.vy;
-            }
-          }
-        }
-
-        // 2. Grid Forces & Boundary Conditions
-        for (let r = 0; r < this.rows; r++) {
-          for (let c = 0; c < this.cols; c++) {
-            const i = this.idx(c, r);
-            if (this.mass[i] > 0) {
-              this.vx[i] /= this.mass[i];
-              this.vy[i] = this.vy[i] / this.mass[i] + gravity * dt;
-
-              // Simple density repulsion to prevent total collapse
-              if (this.mass[i] > 3.5) {
-                const push = (this.mass[i] - 3.5) * 40 * dt;
-                if (c > 0) this.vx[this.idx(c - 1, r)] -= push;
-                if (c < this.cols - 1) this.vx[this.idx(c + 1, r)] += push;
-                if (r > 0) this.vy[this.idx(c, r - 1)] -= push;
-                if (r < this.rows - 1) this.vy[this.idx(c, r + 1)] += push;
-              }
-            }
-
-            if (c <= 0 || c >= this.cols - 1) this.vx[i] = 0;
-            if (r <= 0 || r >= this.rows - 1) this.vy[i] = 0;
-
-            this.prevVx[i] = this.vx[i];
-            this.prevVy[i] = this.vy[i];
-          }
-        }
-
-        // 3. Grid-to-Particle (G2P) & Advection
-        const pad = this.cellSize;
-        for (const p of this.particles) {
-          const gx = p.x / this.cellSize - 0.5;
-          const gy = p.y / this.cellSize - 0.5;
-          const c0 = Math.floor(gx);
-          const r0 = Math.floor(gy);
-          const tx = gx - c0;
-          const ty = gy - r0;
-
-          const weights = [
-            [c0, r0, (1 - tx) * (1 - ty)],
-            [c0 + 1, r0, tx * (1 - ty)],
-            [c0, r0 + 1, (1 - tx) * ty],
-            [c0 + 1, r0 + 1, tx * ty],
-          ];
-
-          let picVx = 0, picVy = 0, wSum = 0;
-          for (const [c, r, w] of weights) {
-            if (c >= 0 && c < this.cols && r >= 0 && r < this.rows && w > 0) {
-              const i = this.idx(c, r);
-              picVx += this.vx[i] * w;
-              picVy += this.vy[i] * w;
-              wSum += w;
-            }
-          }
-
-          if (wSum > 0) {
-            picVx /= wSum;
-            picVy /= wSum;
-            p.vx = (1 - flipRatio) * picVx + flipRatio * (p.vx * 0.99 + (picVx - p.vx) * 0.5);
-            p.vy = (1 - flipRatio) * picVy + flipRatio * (p.vy * 0.99 + (picVy - p.vy) * 0.5);
-          }
-
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-
-          if (p.x < pad) { p.x = pad; p.vx *= -0.4; }
-          if (p.x > this.width - pad) { p.x = this.width - pad; p.vx *= -0.4; }
-          if (p.y < pad) { p.y = pad; p.vy *= -0.4; }
-          if (p.y > this.height - pad) { p.y = this.height - pad; p.vy *= -0.4; }
-        }
-      }
-    }
-
-    const canvas = document.getElementById("sim");
-    const ctx = canvas.getContext("2d");
-    const sim = new ParticleMeshSim(canvas.width, canvas.height, 16);
-    sim.initBlock();
-
-    let pointer = { down: false, x: 0, y: 0, px: 0, py: 0 };
-    canvas.addEventListener("pointerdown", e => {
-      const rect = canvas.getBoundingClientRect();
-      pointer = { down: true, x: e.clientX - rect.left, y: e.clientY - rect.top, px: e.clientX - rect.left, py: e.clientY - rect.top };
-    });
-    canvas.addEventListener("pointermove", e => {
-      if (!pointer.down) return;
-      const rect = canvas.getBoundingClientRect();
-      pointer.px = pointer.x;
-      pointer.py = pointer.y;
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
-
-      for (const p of sim.particles) {
-        const dx = p.x - pointer.x;
-        const dy = p.y - pointer.y;
-        if (dx * dx + dy * dy < 2500) {
-          p.vx += (pointer.x - pointer.px) * 12;
-          p.vy += (pointer.y - pointer.py) * 12;
-        }
-      }
-    });
-    window.addEventListener("pointerup", () => { pointer.down = false; });
-    document.getElementById("resetBtn").addEventListener("click", () => sim.initBlock());
-
-    function loop() {
-      sim.step();
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      for (const p of sim.particles) {
-        const speed = Math.hypot(p.vx, p.vy);
-        ctx.fillStyle = `hsl(${Math.max(190, 220 - speed * 0.15)}, 85%, 60%)`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      requestAnimationFrame(loop);
-    }
-    loop();
-  </script>
-</body>
-</html>
+    <!-- NEW LOAN TAB -->
+    <div id="new-loan" class="section">
+      <div class="card">
+        <h2>Register Client & Disburse Loan</h2>
+        <form id="loan-form" onsubmit="createLoan(event)">
+          <div class="form-group">
+            <label>Client Full Name</label>
+            <input type="text" id="client-name" required placeholder="e.g. Mukasa Kato" />
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Client Phone</label>
+              <input type="tel" id="client-phone" required placeholder="0770000000" />
+            </div>
+            <div class="form-group">
+              <label>Field Officer</label>
+              <input type="text" id="field-officer" required placeholder="Officer Name" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Guarantor Name</label>
+              <input type="text" id="guarantor-name" required placeholder="Guarantor Name" />
+            </div>
+            <div class="form-group">
+              <label>Guarantor Phone</label>
+              <input type="tel" id

@@ -1,1 +1,2684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <meta name="theme-color" content="#0f172a"/>
+    <title>Microfinance Management System</title>
 
+    <style>
+        .hidden, [hidden] { display: none !important; }
+        .fallback-overlay {
+            position: fixed; inset: 0;
+            background-color: rgba(15, 23, 42, 0.98); z-index: 9999;
+            display: flex; align-items: center; justify-content: center; padding: 1rem;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #printable-area, #printable-area * { visibility: visible; }
+            #printable-area { position: absolute; left: 0; top: 0; width: 100%; padding: 0 !important; margin: 0 !important; }
+            .no-print { display: none !important; }
+            @page { size: landscape; margin: 8mm; }
+        }
+        button, input, select, textarea { touch-action: manipulation; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .toast {
+            position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+            background: #0f172a; color: white; padding: 0.75rem 1.25rem;
+            border-radius: 0.75rem; font-size: 0.8rem; z-index: 10000;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3); max-width: 90vw;
+        }
+
+        .aging-sheet-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            background: #ffffff;
+        }
+        .aging-sheet-table th, .aging-sheet-table td {
+            border: 1px solid #334155;
+            padding: 4px 6px;
+            vertical-align: middle;
+        }
+        .aging-sheet-table thead th {
+            background-color: #06b6d4;
+            color: #0f172a;
+            font-weight: 800;
+            text-align: left;
+            font-size: 10.5px;
+            line-height: 1.2;
+        }
+        .aging-sheet-table tr.aging-subhead td {
+            background-color: #f8fafc;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .aging-sheet-table tr.aging-total-row td {
+            background-color: #f1f5f9;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        body.theme-teal { --primary-accent: #0d9488; --primary-hover: #0f766e; }
+        body.theme-indigo { --primary-accent: #4f46e5; --primary-hover: #4338ca; }
+        body.theme-emerald { --primary-accent: #059669; --primary-hover: #047857; }
+        body.theme-slate { --primary-accent: #334155; --primary-hover: #1e293b; }
+        body.theme-blue { --primary-accent: #2563eb; --primary-hover: #1d4ed8; }
+        body.theme-rose { --primary-accent: #e11d48; --primary-hover: #be123c; }
+        body.theme-amber { --primary-accent: #d97706; --primary-hover: #b45309; }
+        body.theme-purple { --primary-accent: #9333ea; --primary-hover: #7e22ce; }
+
+        body.font-sans { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body.font-serif { font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif; }
+        body.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+        .dyn-bg { background-color: var(--primary-accent) !important; }
+        .dyn-bg:hover { background-color: var(--primary-hover) !important; }
+        .dyn-text { color: var(--primary-accent) !important; }
+        .dyn-border { border-color: var(--primary-accent) !important; }
+    </style>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-teal bg-slate-100 text-slate-800 font-sans min-h-screen pb-28 md:pb-12">
+
+    <!-- AUTH OVERLAY -->
+    <div id="auth-overlay" class="fallback-overlay">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-sm text-center space-y-4 shadow-2xl">
+            <div class="w-14 h-14 dyn-bg text-white rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+                <h3 id="auth-portal-title" class="font-black text-slate-900 text-base">MICROFINANCE PORTAL</h3>
+                <p id="auth-portal-subtitle" class="text-[11px] text-slate-500 mt-0.5">Secure Uganda (UGX) Ledger Portal</p>
+            </div>
+
+            <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                <button id="tab-btn-login" onclick="Auth.switchTab('login')" class="w-1/2 py-2 rounded-lg bg-white text-slate-900 shadow-sm">LOGIN</button>
+                <button id="tab-btn-register" onclick="Auth.switchTab('register')" class="w-1/2 py-2 rounded-lg text-slate-500">REGISTER USER</button>
+            </div>
+
+            <div id="auth-form-login" class="space-y-3 text-left">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Username or Email</label>
+                    <input type="text" id="login-identifier" placeholder="e.g. admin" class="w-full p-2.5 border rounded-xl text-xs bg-slate-50 focus:ring-2 dyn-border focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" placeholder="••••••••" class="w-full p-2.5 pr-9 border rounded-xl text-xs bg-slate-50 focus:ring-2 dyn-border focus:outline-none">
+                        <button type="button" onclick="Auth.togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400">
+                            <i id="password-eye-icon" class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" onclick="Auth.openForgotModal()" class="text-[11px] text-blue-600 hover:underline font-bold">Forgot Password?</button>
+                </div>
+                <button onclick="Auth.handleLogin()" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold text-xs hover:bg-slate-800 shadow flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-right-to-bracket"></i> ACCESS TERMINAL
+                </button>
+            </div>
+
+            <div id="auth-form-register" hidden class="space-y-3 text-left">
+                <div>
+                    <label class="block text-[10px] text-slate-600 font-semibold mb-1">System Role *</label>
+                    <select id="reg-role" class="w-full p-2.5 border rounded-xl text-xs bg-slate-50 font-bold">
+                        <option value="Administrator">Administrator</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Accountant">Accountant</option>
+                        <option value="Loan Officer">Loan Officer</option>
+                        <option value="Cashier">Cashier</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] text-slate-600 font-semibold mb-1">Username *</label>
+                    <input type="text" id="reg-username" placeholder="Choose username" class="w-full p-2.5 border rounded-xl text-xs bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-[10px] text-slate-600 font-semibold mb-1">Email *</label>
+                    <input type="email" id="reg-email" placeholder="user@example.com" class="w-full p-2.5 border rounded-xl text-xs bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-[10px] text-slate-600 font-semibold mb-1">Phone *</label>
+                    <input type="tel" id="reg-phone" placeholder="+256700000000" class="w-full p-2.5 border rounded-xl text-xs bg-slate-50 phone-auto-prefix">
+                </div>
+                <div>
+                    <label class="block text-[10px] text-slate-600 font-semibold mb-1">Password (min 6) *</label>
+                    <input type="password" id="reg-password" placeholder="••••••••" class="w-full p-2.5 border rounded-xl text-xs bg-slate-50">
+                </div>
+                <button onclick="Auth.handleRegister()" class="w-full dyn-bg text-white py-2.5 rounded-xl font-bold text-xs shadow">SEND VERIFICATION CODE</button>
+            </div>
+
+            <div id="auth-form-verify" hidden class="space-y-3 text-left">
+                <div class="bg-emerald-50 border border-emerald-300 p-2.5 rounded-xl text-[11px] text-emerald-900 font-semibold">
+                    <i class="fa-solid fa-envelope-circle-check mr-1"></i> Enter the 6-digit verification code sent to your email.
+                </div>
+                <input type="text" id="reg-verify-code" placeholder="e.g. 482913" maxlength="6" class="w-full p-2.5 border rounded-xl text-xs bg-slate-50 font-bold tracking-widest text-center text-lg">
+                <button onclick="Auth.completeRegistration()" class="w-full dyn-bg text-white py-2.5 rounded-xl font-bold text-xs shadow">VERIFY & CREATE ACCOUNT</button>
+                <button onclick="Auth.cancelVerification()" class="w-full bg-slate-200 text-slate-700 py-2 rounded-xl font-bold text-xs">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FORGOT PASSWORD -->
+    <div id="forgot-password-modal" hidden class="fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-sm space-y-4 shadow-2xl text-xs">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-key text-amber-600 mr-1"></i> Reset Password</h3>
+                <button onclick="UI.hide('forgot-password-modal')" class="text-slate-400 font-bold">✕</button>
+            </div>
+            <div>
+                <label class="block font-semibold text-slate-600 mb-1">Email or Phone</label>
+                <input type="text" id="forgot-input-id" placeholder="user@example.com or +256700000000" class="w-full p-2.5 border rounded-lg bg-slate-50">
+            </div>
+            <div>
+                <label class="block font-semibold text-slate-600 mb-1">New Password</label>
+                <input type="password" id="forgot-new-pwd" placeholder="New password" class="w-full p-2.5 border rounded-lg bg-slate-50">
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="Auth.executePasswordReset()" class="flex-1 dyn-bg text-white py-2.5 rounded-lg font-bold">Reset</button>
+                <button onclick="UI.hide('forgot-password-modal')" class="bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg font-bold">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="bg-slate-800 text-white p-3 md:p-4 shadow-md sticky top-0 z-30 no-print">
+        <div class="flex justify-between items-center max-w-7xl mx-auto px-1 md:px-4">
+            <div>
+                <h1 class="text-base md:text-xl font-bold flex items-center gap-2">
+                    <span id="header-logo-container"></span>
+                    <i class="fa-solid fa-sitemap dyn-text"></i>
+                    <span id="header-company-name">MICROFINANCE LEDGER</span>
+                </h1>
+                <div class="flex items-center gap-2 text-[10px] md:text-xs text-slate-400">
+                    <span id="header-user-tag">User: Guest</span>
+                    <span id="header-company-contact-wrap" class="hidden">| <span id="header-company-contact" class="dyn-text"></span></span>
+                    <span id="header-region-badge" class="bg-slate-700 text-slate-200 px-1.5 py-0.5 rounded font-bold text-[10px]">UG (UGX)</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="BackupManager.backupToGmail()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-envelope"></i> <span class="hidden sm:inline">Gmail Backup</span>
+                </button>
+                <button onclick="Printer.connectXPrinter()" class="dyn-bg text-white text-xs px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-print"></i> <span id="xprinter-status-text">Connect Printer</span>
+                </button>
+                <button onclick="Auth.lockApp()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 hover:text-white text-xs px-2.5 py-1.5 rounded-lg font-bold">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="bg-slate-900 text-slate-300 text-xs py-3 px-2 md:px-6 sticky top-[52px] md:top-[60px] z-20 overflow-x-auto no-scrollbar no-print border-b border-slate-700">
+        <div class="flex space-x-2.5 max-w-7xl mx-auto whitespace-nowrap px-1">
+            <button id="nav-btn-tab-posting" onclick="UI.showTab('tab-posting')" class="nav-btn dyn-bg text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-md flex items-center gap-1.5"><i class="fa-solid fa-cash-register"></i> Posting</button>
+            <button id="nav-btn-tab-disburse" onclick="UI.showTab('tab-disburse')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-hand-holding-dollar"></i> Disburse</button>
+            <button id="nav-btn-tab-savings" onclick="UI.showTab('tab-savings')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-piggy-bank"></i> Savings</button>
+            <button id="nav-btn-tab-cash" onclick="UI.showTab('tab-cash')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-money-bill-wave"></i> Cash Position</button>
+            <button id="nav-btn-tab-loan-ops" onclick="UI.showTab('tab-loan-ops')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-indigo-400 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-sliders"></i> Loan Ops</button>
+            <button id="nav-btn-tab-unified-clients" onclick="UI.showTab('tab-unified-clients')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-purple-400 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-id-card"></i> Clients & Docs</button>
+            <button id="nav-btn-tab-statements" onclick="UI.showTab('tab-statements')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-teal-400 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-invoice-dollar"></i> Statements</button>
+            <button id="nav-btn-tab-daily-workspace" onclick="UI.showTab('tab-daily-workspace')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-calendar-day"></i> Daily Workspace</button>
+            <button id="nav-btn-tab-officers" onclick="UI.showTab('tab-officers')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-user-tie dyn-text"></i> Staff</button>
+            <button id="nav-btn-tab-bankings" onclick="UI.showTab('tab-bankings')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-blue-400 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-building-columns"></i> Bankings</button>
+            <button id="nav-btn-tab-expenses" onclick="UI.showTab('tab-expenses')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-rose-400 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-wallet"></i> Expenses</button>
+            <button id="nav-btn-tab-capital" onclick="UI.showTab('tab-capital')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-coins"></i> Capital</button>
+            <button id="nav-btn-tab-reports" onclick="UI.showTab('tab-reports')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-chart-pie"></i> Reports</button>
+            <button id="nav-btn-tab-aging" onclick="UI.showTab('tab-aging')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left"></i> Aging & PAR</button>
+            <button id="nav-btn-tab-demand" onclick="UI.showTab('tab-demand')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-red-400 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> Defaulters</button>
+            <button id="nav-btn-tab-sms-logs" onclick="UI.showTab('tab-sms-logs')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-comment-sms"></i> Local & Bulk SMS</button>
+            <button id="nav-btn-tab-admin-settings" onclick="UI.showTab('tab-admin-settings')" class="nav-btn bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-gear"></i> Settings</button>
+        </div>
+    </nav>
+
+    <div id="printable-area" hidden class="p-6 bg-white text-slate-900"></div>
+
+    <main class="p-3 md:p-6 max-w-7xl mx-auto space-y-4">
+
+        <!-- TAB: POSTING -->
+        <section id="tab-posting" class="tab-content space-y-4">
+            <h2 class="text-base md:text-lg font-bold border-b pb-2 flex justify-between items-center">
+                <span>Repayment & Batch Posting</span>
+                <label class="text-xs font-semibold flex items-center gap-1.5 cursor-pointer bg-slate-200 hover:bg-slate-300 px-2.5 py-1.5 rounded-lg">
+                    <input type="checkbox" id="toggle-print-receipt" checked onchange="Printer.onTogglePrintReceipt(this.checked)" class="rounded">
+                    <span>Print Receipt</span>
+                    <span id="xprinter-mini-dot" class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>
+                </label>
+            </h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-600">Search Active Client</label>
+                        <input type="text" id="post-search" oninput="Posting.searchClientsDebounced(this.value)" placeholder="Name, NIN, phone or account..." class="w-full p-3 border rounded-xl bg-white text-sm focus:outline-none focus:ring-2 dyn-border shadow-sm">
+                        <div id="post-search-results" hidden class="bg-white border rounded-xl mt-1 divide-y max-h-56 overflow-y-auto shadow-lg"></div>
+                    </div>
+
+                    <div id="post-selected-card" hidden class="bg-slate-800 text-white p-4 rounded-xl text-sm space-y-2 shadow-md">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="font-bold text-base md:text-lg" id="post-client-name"></div>
+                                <div class="text-slate-300 text-xs" id="post-client-acc"></div>
+                                <div class="dyn-text font-semibold text-xs" id="post-client-type-info"></div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="post-aging-badge" class="bg-slate-700 text-amber-300 px-2.5 py-1 rounded-full text-[11px] font-bold">0 Days</span>
+                                <a id="post-client-call" href="#" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1">
+                                    <i class="fa-solid fa-phone"></i> Call
+                                </a>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-700 text-center">
+                            <div class="bg-slate-700/50 p-1.5 rounded-lg"><span class="block text-[10px] text-slate-400">Daily Target</span><span id="post-daily" class="text-green-400 font-bold text-xs"></span></div>
+                            <div class="bg-slate-700/50 p-1.5 rounded-lg"><span class="block text-[10px] text-slate-400">Arrears</span><span id="post-arrears" class="text-red-400 font-bold text-xs"></span></div>
+                            <div class="bg-slate-700/50 p-1.5 rounded-lg"><span class="block text-[10px] text-slate-400">Advance</span><span id="post-advance" class="text-emerald-400 font-bold text-xs"></span></div>
+                            <div class="bg-slate-700/50 p-1.5 rounded-lg"><span class="block text-[10px] text-slate-400">Outstanding</span><span id="post-balance" class="text-blue-400 font-bold text-xs"></span></div>
+                        </div>
+                    </div>
+
+                    <div id="post-form" hidden class="space-y-3 bg-white p-4 rounded-xl border shadow-sm">
+                        <div id="zero-balance-warning" class="hidden p-3 bg-red-50 border border-red-300 text-red-800 rounded-xl text-xs font-bold">
+                            <i class="fa-solid fa-ban mr-1"></i> Loan balance is <span class="curr-code">UGX</span> 0. Further payments locked.
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="post-inputs-container">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-slate-600">Payment Amount (<span class="curr-code">UGX</span>)</label>
+                                <input type="number" id="post-amount" min="1" placeholder="Amount Paid" class="w-full p-2.5 border rounded-lg bg-slate-50 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-slate-600">Payment Channel</label>
+                                <select id="post-channel" class="w-full p-2.5 border rounded-lg bg-slate-50 text-sm">
+                                    <option value="Cash">Cash</option>
+                                    <option value="MTN Mobile Money">MTN Mobile Money</option>
+                                    <option value="Airtel Mobile Money">Airtel Mobile Money</option>
+                                    <option value="Banking">Bank Transfer</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="add-to-batch-btn" onclick="Posting.addToBatch()" class="w-full dyn-bg text-white py-2.5 rounded-lg text-sm font-bold shadow">Add to Batch</button>
+                    </div>
+
+                    <div class="bg-white p-4 border rounded-xl space-y-3 shadow-sm">
+                        <h3 class="font-bold text-slate-800 text-sm border-b pb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-receipt dyn-text"></i> Receipt Printing / Sharing
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Search Date</label>
+                                <input type="date" id="manual-receipt-date" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Search Client (Name / NIN)</label>
+                                <input type="text" id="manual-receipt-client-query" oninput="Posting.searchReceiptClientsDebounced(this.value)" placeholder="Type name or NIN..." class="w-full p-2.5 border rounded-lg bg-slate-50">
+                                <div id="manual-receipt-results" hidden class="bg-white border rounded-xl mt-1 divide-y max-h-40 overflow-y-auto shadow-lg"></div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="Posting.dispatchReceipt('PRINT')" class="dyn-bg text-white py-2 rounded-lg font-bold text-xs shadow flex items-center justify-center gap-1"><i class="fa-solid fa-print"></i> Print</button>
+                            <button onclick="Posting.dispatchReceipt('WHATSAPP')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg font-bold text-xs shadow flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+                            <button onclick="Posting.dispatchReceipt('SMS')" class="bg-sky-600 hover:bg-sky-700 text-white py-2 rounded-lg font-bold text-xs shadow flex items-center justify-center gap-1"><i class="fa-solid fa-comment-sms"></i> SMS</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t lg:border-t-0 lg:border-l lg:pl-4 pt-3 lg:pt-0">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-sm md:text-base">Pending Batch (<span id="batch-count">0</span>)</h3>
+                        <button onclick="Posting.postAllBatch()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-bold shadow">POST ALL</button>
+                    </div>
+                    <div id="batch-list" class="space-y-2 max-h-[400px] overflow-y-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: STATEMENTS -->
+        <section id="tab-statements" hidden class="tab-content space-y-4 max-w-4xl mx-auto">
+            <h2 class="text-base md:text-lg font-bold border-b pb-2 flex items-center gap-2">
+                <i class="fa-solid fa-file-invoice-dollar text-teal-600"></i> Instant Client Statements
+            </h2>
+            <div class="bg-white p-5 border rounded-2xl shadow-sm space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-600">Search Registered Client</label>
+                        <input type="text" id="statement-client-search" oninput="Statements.searchClientsDebounced(this.value)" placeholder="Type name, NIN, or phone..." class="w-full p-2.5 border rounded-xl bg-slate-50 text-xs">
+                        <div id="statement-search-results" hidden class="bg-white border rounded-xl mt-1 divide-y max-h-40 overflow-y-auto shadow-lg z-10 absolute w-72"></div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-600">Statement Type</label>
+                        <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                            <button id="stmt-type-loan" onclick="Statements.setStatementType('loan')" class="w-1/2 py-2 rounded-lg bg-white text-slate-900 shadow-sm">Loan Repayment</button>
+                            <button id="stmt-type-savings" onclick="Statements.setStatementType('savings')" class="w-1/2 py-2 rounded-lg text-slate-500">Savings Statement</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="statement-client-info-card" hidden class="bg-teal-50 border border-teal-200 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <div class="font-bold text-teal-900 text-sm" id="stmt-client-name-display"></div>
+                        <div class="text-xs text-teal-700" id="stmt-client-details-display"></div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="Statements.printXPrinter()" class="bg-slate-900 text-white px-3 py-2 rounded-lg text-xs font-bold">Print</button>
+                        <button onclick="Statements.downloadPDF()" class="bg-teal-700 text-white px-3 py-2 rounded-lg text-xs font-bold">PDF</button>
+                        <button onclick="Statements.shareWhatsApp()" class="bg-emerald-600 text-white px-3 py-2 rounded-lg text-xs font-bold">WhatsApp</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border rounded-xl">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-800 text-white text-[11px]">
+                                <th class="p-3">Date & Time</th>
+                                <th class="p-3">Transaction Type</th>
+                                <th class="p-3">Channel / Detail</th>
+                                <th class="p-3 text-right">Amount (<span class="curr-code">UGX</span>)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statement-table-body" class="divide-y">
+                            <tr><td colspan="4" class="p-4 text-center text-slate-400">Search and select a client to load statement</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: DISBURSE -->
+        <section id="tab-disburse" hidden class="tab-content space-y-4 max-w-3xl mx-auto">
+            <h2 class="text-lg font-bold border-b pb-2">Loan Disbursement</h2>
+
+            <div id="disburse-active-loan-warning" class="hidden p-3 bg-red-100 border-2 border-red-500 rounded-xl text-xs space-y-1 text-red-900">
+                <div class="font-bold flex items-center gap-1.5 text-sm"><i class="fa-solid fa-ban text-red-600"></i> ZERO-BALANCE RULE: ACTIVE LOAN DETECTED</div>
+                <p id="disburse-active-loan-msg"></p>
+            </div>
+
+            <div class="flex gap-4">
+                <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                    <input type="radio" name="client-type" value="existing" checked onclick="Disburse.toggleClientMode(false)"> Existing Client
+                </label>
+                <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                    <input type="radio" name="client-type" value="new" onclick="Disburse.toggleClientMode(true)"> New Client
+                </label>
+            </div>
+
+            <div class="bg-slate-50 border dyn-border p-3 rounded-xl text-xs space-y-1">
+                <label class="block font-bold text-slate-900"><i class="fa-solid fa-user-tie dyn-text"></i> Assign Staff *</label>
+                <select id="disburse-officer-select" class="w-full p-2.5 border rounded-lg text-xs bg-white font-semibold"></select>
+            </div>
+
+            <div id="new-client-fields" hidden class="space-y-3 border p-4 rounded-xl bg-white shadow-sm">
+                <div class="font-bold text-xs text-slate-700 uppercase">New Client Details</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] text-slate-600 font-semibold mb-1">National ID / NIN *</label>
+                        <input type="text" id="new-nin" placeholder="CM90012345678" oninput="Disburse.checkNinDuplicate(this.value)" class="w-full p-2.5 border rounded-lg text-xs font-bold uppercase bg-slate-50">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-600 font-semibold mb-1">Full Name *</label>
+                        <input type="text" id="new-name" placeholder="Full Name" class="w-full p-2.5 border rounded-lg text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-600 font-semibold mb-1">Phone *</label>
+                        <input type="tel" id="new-phone" placeholder="+256700000000" class="w-full p-2.5 border rounded-lg text-xs phone-auto-prefix">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-600 font-semibold mb-1">Address</label>
+                        <input type="text" id="new-address" placeholder="Village / Area" class="w-full p-2.5 border rounded-lg text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-600 font-semibold mb-1">Guarantor Name *</label>
+                        <input type="text" id="new-guarantor" oninput="Disburse.checkGuarantorExposure(this.value)" placeholder="Guarantor Name" class="w-full p-2.5 border rounded-lg text-xs bg-slate-50 font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-600 font-semibold mb-1">Guarantor Phone *</label>
+                        <input type="tel" id="new-guarantor-phone" placeholder="+256700000000" class="w-full p-2.5 border rounded-lg text-xs bg-slate-50 phone-auto-prefix">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-600 font-semibold mb-1">Category</label>
+                        <select id="new-client-category" onchange="Disburse.toggleBodaPlateInput()" class="w-full p-2.5 border rounded-lg text-xs bg-white">
+                            <option value="OTHERS">OTHERS</option>
+                            <option value="BODABODA">BODABODA</option>
+                        </select>
+                    </div>
+                    <div id="new-plate-container" hidden>
+                        <label class="block text-[10px] text-slate-600 font-semibold mb-1">Number Plate</label>
+                        <input type="text" id="new-number-plate" placeholder="UER 123X" class="w-full p-2.5 border rounded-lg text-xs uppercase bg-white">
+                    </div>
+                </div>
+                <div id="guarantor-exposure-alert" hidden class="p-3 bg-red-100 border-2 border-red-500 rounded-xl text-xs text-red-900">
+                    <div class="font-bold"><i class="fa-solid fa-triangle-exclamation text-red-600"></i> GUARANTOR EXPOSURE WARNING</div>
+                    <p id="guarantor-exposure-msg"></p>
+                </div>
+            </div>
+
+            <div id="existing-client-fields" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-slate-600">Search Client</label>
+                    <input type="text" id="disburse-search" oninput="Disburse.searchClientsDebounced(this.value)" placeholder="Search registered client..." class="w-full p-3 border rounded-xl bg-white text-sm shadow-sm">
+                    <div id="disburse-search-results" hidden class="bg-white border rounded-xl mt-1 divide-y max-h-40 overflow-y-auto shadow-md"></div>
+                    <div id="disburse-selected-name" class="text-xs font-bold text-green-700 mt-2"></div>
+                </div>
+
+                <div id="existing-guarantor-box" hidden class="p-4 border-2 dyn-border rounded-xl bg-white shadow-sm space-y-3 text-xs">
+                    <div class="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-check dyn-text"></i> Guarantor Required for New Loan
+                    </div>
+                    <div class="flex flex-wrap gap-4">
+                        <label class="flex items-center gap-2 font-semibold cursor-pointer">
+                            <input type="radio" name="existing-guarantor-mode" id="g-mode-saved" value="saved" checked onchange="Disburse.onExistingGuarantorModeChange('saved')"> Use Saved Guarantor
+                        </label>
+                        <label class="flex items-center gap-2 font-semibold cursor-pointer">
+                            <input type="radio" name="existing-guarantor-mode" id="g-mode-new" value="new" onchange="Disburse.onExistingGuarantorModeChange('new')"> Add a New Guarantor
+                        </label>
+                    </div>
+                    <div id="existing-saved-guarantor-panel" class="space-y-2">
+                        <select id="existing-saved-guarantor-select" onchange="Disburse.onSavedGuarantorSelect(this.value)" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold text-xs"></select>
+                        <div id="existing-saved-guarantor-preview" class="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-lg border"></div>
+                    </div>
+                    <div id="existing-new-guarantor-panel" hidden class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label class="block text-[10px] text-slate-600 font-semibold mb-1">New Guarantor Name *</label>
+                            <input type="text" id="existing-new-guarantor-name" oninput="Disburse.checkGuarantorExposure(this.value)" placeholder="Guarantor Full Name" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-600 font-semibold mb-1">New Guarantor Phone *</label>
+                            <input type="tel" id="existing-new-guarantor-phone" placeholder="+256700000000" class="w-full p-2.5 border rounded-lg bg-slate-50 phone-auto-prefix text-xs">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-slate-600">Interest Rate (%)</label>
+                    <input type="number" id="disburse-rate" value="20" min="0" max="100" oninput="Disburse.liveCalculate()" class="w-full p-2.5 border rounded-lg bg-white text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-slate-600">Tenure (Days)</label>
+                    <input type="number" id="disburse-days" value="30" min="1" oninput="Disburse.liveCalculate()" class="w-full p-2.5 border rounded-lg bg-white text-sm">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold mb-1 text-slate-600">Principal Amount (<span class="curr-code">UGX</span>)</label>
+                <input type="number" id="disburse-principal" min="1" oninput="Disburse.liveCalculate()" placeholder="Enter Amount" class="w-full p-3 border rounded-xl bg-white text-sm font-bold shadow-sm">
+            </div>
+
+            <div class="bg-white border p-4 rounded-xl text-xs space-y-2 shadow-sm">
+                <div class="flex justify-between"><span>Principal:</span> <span id="dis-base" class="font-bold">UGX 0</span></div>
+                <div class="flex justify-between text-amber-700"><span>Processing Fee:</span> <span id="dis-fee" class="font-bold">UGX 0</span></div>
+                <div class="flex justify-between dyn-text"><span>Interest:</span> <span id="dis-interest" class="font-bold">UGX 0</span></div>
+                <hr>
+                <div class="flex justify-between font-bold text-sm"><span>Total Payable:</span> <span id="dis-total">UGX 0</span></div>
+                <div class="flex justify-between font-bold text-green-700"><span>Daily Target:</span> <span id="dis-daily">UGX 0</span></div>
+            </div>
+
+            <button id="disburse-submit-btn" onclick="Disburse.process()" class="w-full bg-slate-800 hover:bg-slate-900 text-white py-3 rounded-xl font-bold text-sm shadow">DISBURSE LOAN</button>
+        </section>
+
+        <!-- TAB: SAVINGS -->
+        <section id="tab-savings" hidden class="tab-content space-y-4 max-w-3xl mx-auto">
+            <h2 class="text-base md:text-lg font-bold border-b pb-2"><i class="fa-solid fa-piggy-bank text-emerald-600"></i> Client Savings</h2>
+            <div class="bg-white p-4 border rounded-xl space-y-3 text-xs shadow-sm">
+                <div>
+                    <label class="block text-slate-600 font-semibold mb-1">Search Client</label>
+                    <input type="text" id="savings-search-input" oninput="Savings.searchClientsDebounced(this.value)" placeholder="Name or NIN..." class="w-full p-2.5 border rounded-lg bg-slate-50">
+                    <div id="savings-search-results" hidden class="bg-white border rounded-xl mt-1 divide-y max-h-32 overflow-y-auto"></div>
+                </div>
+                <div id="savings-client-card" hidden class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 space-y-1">
+                    <div class="font-bold text-emerald-900 text-sm" id="sav-client-name"></div>
+                    <div class="text-emerald-700 font-bold">Balance: <span class="curr-code">UGX</span> <span id="sav-client-balance">0</span></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-600 font-semibold mb-1">Type</label>
+                        <select id="sav-type" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold">
+                            <option value="DEPOSIT">Deposit (+)</option>
+                            <option value="WITHDRAWAL">Withdrawal (-)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-600 font-semibold mb-1">Amount (<span class="curr-code">UGX</span>)</label>
+                        <input type="number" id="sav-amount" min="1" placeholder="Amount" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold">
+                    </div>
+                </div>
+                <button onclick="Savings.processTransaction()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg font-bold shadow">Process Transaction</button>
+            </div>
+        </section>
+
+        <!-- TAB: CASH POSITION -->
+        <section id="tab-cash" hidden class="tab-content space-y-4 max-w-3xl mx-auto">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-money-bill-wave text-cyan-600"></i> Cash Position</h2>
+                <button onclick="CashPosition.render()" class="bg-slate-800 text-white text-xs px-3 py-1.5 rounded-lg font-bold">Refresh</button>
+            </div>
+
+            <div id="cash-low-balance-banner" class="hidden p-3.5 bg-red-100 border-2 border-red-500 rounded-xl text-xs text-red-900 font-bold">
+                <i class="fa-solid fa-triangle-exclamation text-red-600 mr-1"></i> LOW CASH RESERVE ALERT: Cash at Hand is below <span id="cash-threshold-display">UGX 500,000</span>.
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white p-5 rounded-2xl border shadow-sm text-center">
+                    <div class="text-slate-500 text-xs font-semibold mb-1">Cash at Hand</div>
+                    <div id="cash-at-hand" class="text-2xl font-black text-emerald-600">UGX 0</div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border shadow-sm text-center">
+                    <div class="text-slate-500 text-xs font-semibold mb-1">MTN Mobile Money</div>
+                    <div id="cash-mtn" class="text-2xl font-black text-yellow-600">UGX 0</div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border shadow-sm text-center">
+                    <div class="text-slate-500 text-xs font-semibold mb-1">Airtel Mobile Money</div>
+                    <div id="cash-airtel" class="text-2xl font-black text-red-600">UGX 0</div>
+                </div>
+                <div class="bg-slate-900 p-5 rounded-2xl shadow-md text-center text-white">
+                    <div class="text-slate-300 text-xs font-semibold mb-1">Total Available</div>
+                    <div id="cash-total" class="text-2xl font-black text-cyan-300">UGX 0</div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 border rounded-xl">
+                <h3 class="font-bold text-sm mb-3">Withdraw from Mobile Money → Cash at Hand</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div>
+                        <label class="block font-semibold mb-1">From Wallet</label>
+                        <select id="cash-mm-channel" class="w-full p-2.5 border rounded-lg">
+                            <option value="mtn">MTN Mobile Money</option>
+                            <option value="airtel">Airtel Mobile Money</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Amount (<span class="curr-code">UGX</span>)</label>
+                        <input type="number" id="cash-mm-amount" min="1" placeholder="Amount" class="w-full p-2.5 border rounded-lg font-bold">
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="CashPosition.withdrawFromMM()" class="w-full dyn-bg text-white py-2.5 rounded-lg font-bold">Withdraw to Cash</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: LOAN OPS -->
+        <section id="tab-loan-ops" hidden class="tab-content space-y-6 max-w-4xl mx-auto">
+            <h2 class="text-lg font-bold border-b pb-2"><i class="fa-solid fa-sliders text-indigo-600"></i> Universal Transaction Reversals</h2>
+            <div class="bg-white border p-5 rounded-2xl space-y-4 shadow-sm max-w-xl">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Transaction Category</label>
+                    <select id="reversal-category" onchange="LoanOps.onCategoryChange()" class="w-full p-2.5 border rounded-xl text-xs bg-slate-50 font-bold">
+                        <option value="LOAN">Loan Repayment / Disbursement</option>
+                        <option value="BANKING">Banking Deposit</option>
+                        <option value="SAVINGS">Client Savings</option>
+                        <option value="EXPENSE">Expense</option>
+                        <option value="MM_WITHDRAWAL">Mobile Money Withdrawal</option>
+                    </select>
+                </div>
+
+                <div id="reversal-client-search-box">
+                    <label class="block text-xs font-semibold mb-1">Search Client</label>
+                    <input type="text" id="reversal-search" oninput="LoanOps.searchReversalClientsDebounced(this.value)" placeholder="Name or NIN..." class="w-full p-2.5 border rounded-xl text-xs bg-slate-50">
+                    <div id="reversal-search-results" hidden class="bg-white border rounded-xl mt-1 divide-y max-h-36 overflow-y-auto shadow-md"></div>
+                </div>
+
+                <div id="reversal-card" hidden class="space-y-3 bg-slate-50 p-3.5 rounded-xl border">
+                    <div class="flex justify-between text-xs border-b pb-2">
+                        <span id="rev-client-name" class="font-bold"></span>
+                        <span id="rev-client-nin" class="font-mono text-purple-700 font-bold"></span>
+                    </div>
+                    <div id="rev-balance-label" class="text-[11px] text-blue-700 font-bold"></div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 text-xs mb-1">Select Transaction to Reverse</label>
+                        <select id="rev-transaction-select" onchange="LoanOps.onReversalTxnSelectChange()" class="w-full p-2 border rounded-lg bg-white text-xs"></select>
+                        <div id="rev-24hr-notice" hidden class="mt-1.5 text-[11px] text-amber-800 bg-amber-50 border border-amber-300 p-2 rounded-lg font-semibold">
+                            Disbursements can only be reversed within 24 hours of disbursement time.
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Reason *</label>
+                        <input type="text" id="rev-reason" placeholder="Reason for reversal" class="w-full p-2 border rounded-lg text-xs bg-white">
+                    </div>
+                    <button id="rev-execute-btn" onclick="LoanOps.executeReversal()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl text-xs font-bold shadow">
+                        Execute Reversal
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: CLIENTS -->
+        <section id="tab-unified-clients" hidden class="tab-content space-y-4">
+            <h2 class="text-base md:text-lg font-bold border-b pb-2"><i class="fa-solid fa-id-card text-purple-600"></i> Master Client Directory</h2>
+            <input type="text" id="master-client-search" oninput="Clients.renderMasterDirectoryDebounced()" placeholder="Filter by Name, NIN, Phone, Guarantor..." class="w-full p-2.5 border rounded-xl bg-white text-xs shadow-sm">
+            <div class="bg-white border rounded-xl overflow-x-auto shadow-sm">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-800 text-white text-[11px]">
+                            <th class="p-3">NIN / ID</th>
+                            <th class="p-3">Name & Contact</th>
+                            <th class="p-3">Guarantor</th>
+                            <th class="p-3">Category</th>
+                            <th class="p-3">Staff</th>
+                            <th class="p-3">Savings</th>
+                            <th class="p-3">Docs</th>
+                            <th class="p-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="master-clients-table-body" class="divide-y"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB: DAILY WORKSPACE -->
+        <section id="tab-daily-workspace" hidden class="tab-content space-y-4">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-3 gap-3">
+                <div>
+                    <h2 class="text-base md:text-lg font-bold"><i class="fa-solid fa-calendar-day text-cyan-600"></i> Daily Activity Workspace</h2>
+                    <p class="text-[11px] text-slate-500">Chronological activity & reversals log</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="date" id="daily-workspace-date" onchange="DailyWorkspace.render()" class="p-2 border rounded-xl text-xs bg-white font-bold">
+                    <button onclick="DailyWorkspace.setToday()" class="bg-slate-800 text-white px-3 py-2 rounded-xl text-xs font-bold">Today</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div class="bg-white p-3 rounded-xl border shadow-sm"><span class="text-slate-500 block text-[10px]">Collections</span><span id="dw-total-collections" class="font-bold text-emerald-600 text-sm">UGX 0</span></div>
+                <div class="bg-white p-3 rounded-xl border shadow-sm"><span class="text-slate-500 block text-[10px]">Disbursements</span><span id="dw-total-disbursements" class="font-bold text-indigo-600 text-sm">UGX 0</span></div>
+                <div class="bg-white p-3 rounded-xl border shadow-sm"><span class="text-slate-500 block text-[10px]">Expenses</span><span id="dw-total-expenses" class="font-bold text-rose-600 text-sm">UGX 0</span></div>
+                <div class="bg-white p-3 rounded-xl border shadow-sm"><span class="text-slate-500 block text-[10px]">Bankings</span><span id="dw-total-bankings" class="font-bold text-blue-600 text-sm">UGX 0</span></div>
+            </div>
+
+            <input type="text" id="daily-workspace-search" oninput="DailyWorkspace.renderDebounced()" placeholder="Search activities & reversals..." class="w-full p-2.5 border rounded-lg text-xs bg-slate-50">
+
+            <div class="bg-white border rounded-xl overflow-x-auto shadow-sm">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-800 text-white text-[11px]">
+                            <th class="p-3"># / Time</th>
+                            <th class="p-3">Type</th>
+                            <th class="p-3">Client / Source</th>
+                            <th class="p-3">Description</th>
+                            <th class="p-3">Detail</th>
+                            <th class="p-3 text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="daily-workspace-table-body" class="divide-y"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB: STAFF -->
+        <section id="tab-officers" hidden class="tab-content space-y-4">
+            <h2 class="text-base md:text-lg font-bold border-b pb-2"><i class="fa-solid fa-user-tie dyn-text"></i> Staff Hub</h2>
+            <div class="bg-white p-4 border rounded-xl space-y-3 max-w-xl shadow-sm">
+                <h3 class="text-xs font-bold text-slate-700 uppercase">Register New Staff</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" id="officer-add-name" placeholder="Full Name" class="w-full p-2.5 border rounded-lg text-xs">
+                    <input type="tel" id="officer-add-phone" placeholder="Phone (+256...)" class="w-full p-2.5 border rounded-lg text-xs phone-auto-prefix">
+                </div>
+                <button onclick="Staff.registerOfficer()" class="w-full dyn-bg text-white py-2 rounded-lg text-xs font-bold">+ Add Staff</button>
+            </div>
+            <div id="officers-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- TAB: BANKINGS -->
+        <section id="tab-bankings" hidden class="tab-content space-y-4">
+            <h2 class="text-base md:text-lg font-bold border-b pb-2"><i class="fa-solid fa-building-columns text-blue-600"></i> Bankings</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="bg-white p-4 border rounded-xl space-y-3 text-xs shadow-sm">
+                    <input type="text" id="bank-name" placeholder="Bank Name" class="w-full p-2.5 border rounded-lg bg-slate-50">
+                    <input type="text" id="bank-acc-no" placeholder="Account Number" class="w-full p-2.5 border rounded-lg bg-slate-50">
+                    <input type="number" id="bank-amount" min="1" placeholder="Amount" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold">
+                    <input type="text" id="bank-ref" placeholder="Slip / Ref" class="w-full p-2.5 border rounded-lg bg-slate-50">
+                    <button onclick="Banking.recordDeposit()" class="w-full bg-blue-700 hover:bg-blue-800 text-white py-2.5 rounded-lg font-bold">Save Deposit</button>
+                </div>
+                <div class="lg:col-span-2 space-y-3">
+                    <div class="bg-slate-900 text-white p-4 rounded-xl flex justify-between items-center text-sm">
+                        <span>Total Banked:</span>
+                        <span id="total-banked-display" class="font-bold text-lg text-blue-400">UGX 0</span>
+                    </div>
+                    <div class="bg-white border rounded-xl overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-800 text-white text-[11px]">
+                                    <th class="p-3">Date</th>
+                                    <th class="p-3">Bank</th>
+                                    <th class="p-3">Ref</th>
+                                    <th class="p-3 text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bankings-history-body" class="divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: EXPENSES -->
+        <section id="tab-expenses" hidden class="tab-content space-y-4">
+            <h2 class="text-base md:text-lg font-bold border-b pb-2"><i class="fa-solid fa-wallet text-rose-600"></i> Expenses</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="bg-white p-4 border rounded-xl space-y-3 text-xs shadow-sm">
+                    <select id="exp-category" class="w-full p-2.5 border rounded-lg bg-slate-50">
+                        <option value="Rent & Utilities">Rent & Utilities</option>
+                        <option value="Field Transport / Fuel">Field Transport / Fuel</option>
+                        <option value="Staff Salaries & Airtime">Staff Salaries & Airtime</option>
+                        <option value="Stationery & Office Supplies">Stationery & Office Supplies</option>
+                        <option value="Sundry / Miscellaneous">Sundry / Miscellaneous</option>
+                    </select>
+                    <input type="number" id="exp-amount" min="1" placeholder="Amount" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold">
+                    <input type="text" id="exp-narration" placeholder="Description" class="w-full p-2.5 border rounded-lg bg-slate-50">
+                    <button onclick="Expenses.record()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-lg font-bold">Record Expense</button>
+                </div>
+                <div class="lg:col-span-2 space-y-3">
+                    <div class="bg-slate-900 text-white p-4 rounded-xl flex justify-between items-center text-sm">
+                        <span>Total Expenses:</span>
+                        <span id="total-expenses-display" class="font-bold text-lg text-rose-400">UGX 0</span>
+                    </div>
+                    <div class="bg-white border rounded-xl overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-800 text-white text-[11px]">
+                                    <th class="p-3">Date</th>
+                                    <th class="p-3">Category</th>
+                                    <th class="p-3">Description</th>
+                                    <th class="p-3 text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenses-history-body" class="divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: CAPITAL -->
+        <section id="tab-capital" hidden class="tab-content space-y-4 max-w-3xl mx-auto">
+            <h2 class="text-lg font-bold border-b pb-2"><i class="fa-solid fa-coins text-emerald-600"></i> Capital Injection</h2>
+            <div class="bg-white p-4 border rounded-xl space-y-3 text-xs shadow-sm">
+                <input type="number" id="cap-amount" min="1" placeholder="Amount" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold text-sm">
+                <input type="text" id="cap-narration" placeholder="Source / Narration" class="w-full p-2.5 border rounded-lg bg-slate-50">
+                <button onclick="Capital.submit()" class="w-full dyn-bg text-white py-2.5 rounded-lg font-bold">Submit Capital</button>
+            </div>
+            <div id="capital-approval-list" class="space-y-2 text-xs"></div>
+        </section>
+
+        <!-- TAB: REPORTS -->
+        <section id="tab-reports" hidden class="tab-content space-y-6">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h2 class="text-lg font-bold">Daily Closing Report</h2>
+                <div class="flex gap-2">
+                    <button onclick="Reports.copySummaryText()" class="bg-blue-600 text-white text-xs px-3 py-1.5 rounded-lg font-bold">Copy Summary</button>
+                    <button onclick="UI.triggerQuickPrint()" class="bg-slate-800 text-white text-xs px-3 py-1.5 rounded-lg font-bold">Print</button>
+                </div>
+            </div>
+            <div class="bg-slate-800 text-white p-5 rounded-2xl shadow-lg">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs" id="full-report-grid"></div>
+            </div>
+        </section>
+
+        <!-- TAB: AGING -->
+        <section id="tab-aging" hidden class="tab-content space-y-4">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b pb-3">
+                <div>
+                    <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-amber-600"></i> Loan Aging Analysis Statement</h2>
+                    <p class="text-[11px] text-slate-500">Grouped by Field Officer & Portfolio Performance Buckets</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1 bg-white border-2 border-slate-700 px-2.5 py-1.5 rounded-xl text-xs">
+                        <span class="font-bold text-slate-500">As At:</span>
+                        <input type="date" id="aging-as-at-date" onchange="Aging.render()" class="font-bold bg-transparent focus:outline-none">
+                    </div>
+                    <select id="aging-officer-filter" onchange="Aging.render()" class="bg-white border-2 border-slate-700 text-xs font-bold p-2.5 rounded-xl">
+                        <option value="ALL">-- ALL FIELD OFFICERS --</option>
+                    </select>
+                    <button onclick="Aging.exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2.5 rounded-xl font-bold">CSV</button>
+                    <button onclick="Aging.exportPDF()" class="bg-purple-700 hover:bg-purple-800 text-white text-xs px-3 py-2.5 rounded-xl font-bold">PDF</button>
+                    <button onclick="Aging.printAgingList()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-3 py-2.5 rounded-xl font-bold">Print Statement</button>
+                </div>
+            </div>
+            <div id="par-metrics-summary-box"></div>
+            <div id="officer-aging-sections" class="space-y-6"></div>
+        </section>
+
+        <!-- TAB: DEFAULTERS -->
+        <section id="tab-demand" hidden class="tab-content space-y-4">
+            <h2 class="text-lg font-bold text-red-700 border-b pb-2"><i class="fa-solid fa-triangle-exclamation"></i> Defaulters (90+ Days)</h2>
+            <div id="demand-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- TAB: SMS -->
+        <section id="tab-sms-logs" hidden class="tab-content space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h2 class="text-base md:text-lg font-bold"><i class="fa-solid fa-comment-sms text-sky-600"></i> Local SMS Gateway</h2>
+                <button onclick="SMS.clearLogs()" class="bg-slate-700 text-white text-xs px-3 py-1.5 rounded-lg font-bold">Clear Logs</button>
+            </div>
+            <div class="bg-white p-4 border rounded-xl space-y-3 shadow-sm text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold mb-1">Target Group</label>
+                        <select id="sms-broadcast-target" onchange="SMS.toggleTargetDropdown(this.value)" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold">
+                            <option value="SINGLE">Single Client</option>
+                            <option value="ALL">All Clients</option>
+                            <option value="DEFAULTERS">Defaulters (90+)</option>
+                            <option value="ACTIVE">Active Loans</option>
+                        </select>
+                    </div>
+                    <div id="sms-single-client-container">
+                        <label class="block font-semibold mb-1">Select Client</label>
+                        <select id="sms-quick-client-select" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold"></select>
+                    </div>
+                </div>
+                <textarea id="sms-quick-message" placeholder="Dear {name}, your balance is {balance}." class="w-full p-2.5 border rounded-lg bg-slate-50 h-20 font-mono"></textarea>
+                <button onclick="SMS.dispatchBroadcast()" class="w-full dyn-bg text-white py-2.5 rounded-lg font-bold">Dispatch SMS</button>
+            </div>
+            <div class="bg-white border rounded-xl overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-800 text-white text-[11px]">
+                            <th class="p-3">Time</th>
+                            <th class="p-3">Recipient</th>
+                            <th class="p-3">Trigger</th>
+                            <th class="p-3">Message</th>
+                            <th class="p-3 text-right">SIM</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sms-logs-table-body" class="divide-y"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB: ADMIN SETTINGS -->
+        <section id="tab-admin-settings" hidden class="tab-content space-y-6 max-w-4xl mx-auto">
+            <h2 class="text-lg font-bold border-b pb-2"><i class="fa-solid fa-gear text-amber-600"></i> Admin Settings</h2>
+
+            <div class="bg-white border p-5 rounded-2xl space-y-4 shadow-sm text-xs">
+                <h3 class="font-bold text-sm border-b pb-2">Appearance & Locale</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-semibold mb-1">Accent Color</label>
+                        <select id="theme-color-select" onchange="ThemeCustomizer.applyTheme(this.value)" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold">
+                            <option value="teal">Teal</option>
+                            <option value="indigo">Indigo</option>
+                            <option value="emerald">Emerald</option>
+                            <option value="slate">Slate</option>
+                            <option value="blue">Royal Blue</option>
+                            <option value="rose">Rose Red</option>
+                            <option value="amber">Amber Gold</option>
+                            <option value="purple">Royal Purple</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Font Family</label>
+                        <select id="theme-font-select" onchange="ThemeCustomizer.applyFont(this.value)" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold">
+                            <option value="sans">Sans-Serif</option>
+                            <option value="serif">Serif</option>
+                            <option value="mono">Monospace</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Clock Format</label>
+                        <select id="setting-time-format" onchange="AdminSettings.setTimeFormat(this.value)" class="w-full p-2.5 border rounded-lg bg-slate-50 font-bold">
+                            <option value="24">24-hour</option>
+                            <option value="12">12-hour (AM/PM)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white border p-5 rounded-2xl space-y-4 shadow-sm text-xs">
+                <h3 class="font-bold text-sm border-b pb-2">Company Profile</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input type="text" id="set-company-name" placeholder="Company Name" class="p-2.5 border rounded-lg bg-slate-50 font-bold">
+                    <input type="text" id="set-company-contact" placeholder="Contact / Tel" class="p-2.5 border rounded-lg bg-slate-50">
+                    <input type="text" id="set-company-location" placeholder="Location / Branch" class="p-2.5 border rounded-lg bg-slate-50">
+                    <input type="text" id="set-company-about" placeholder="P.O. Box / Address" class="p-2.5 border rounded-lg bg-slate-50">
+                    <div class="sm:col-span-2">
+                        <input type="file" id="set-company-logo-file" accept="image/*" onchange="AdminSettings.handleLogoUpload(event)" class="w-full p-2 border rounded-lg bg-slate-50">
+                        <div id="logo-preview-container" class="mt-2"></div>
+                    </div>
+                </div>
+                <button onclick="AdminSettings.saveCompanyProfile()" class="dyn-bg text-white px-4 py-2.5 rounded-xl font-bold">Save Profile</button>
+            </div>
+
+            <div class="bg-white border p-5 rounded-2xl space-y-4 shadow-sm text-xs">
+                <h3 class="font-bold text-sm border-b pb-2">Backup & Restore</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="BackupManager.backupToGmail()" class="bg-emerald-600 text-white p-3 rounded-xl font-bold">Gmail Backup</button>
+                    <button onclick="BackupManager.exportJSON()" class="bg-slate-800 text-white p-3 rounded-xl font-bold">Download JSON</button>
+                    <label class="bg-purple-700 text-white p-3 rounded-xl font-bold cursor-pointer text-center">
+                        Restore JSON
+                        <input type="file" accept=".json" onchange="BackupManager.importJSON(event)" hidden>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- DOCUMENT MODAL -->
+    <div id="document-modal" hidden class="fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl text-xs">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-sm"><i class="fa-solid fa-folder-open text-purple-600"></i> Client Documents</h3>
+                <button onclick="UI.hide('document-modal')" class="text-slate-400 font-bold">✕</button>
+            </div>
+            <div id="doc-modal-client-info" class="font-bold text-purple-900"></div>
+            <div class="space-y-2 bg-slate-50 p-3 rounded-xl border">
+                <input type="file" id="client-file-input" accept="image/*,.pdf" class="w-full p-2 border rounded-lg bg-white">
+                <input type="text" id="client-file-label" placeholder="Document label" class="w-full p-2 border rounded-lg bg-white">
+                <button onclick="Clients.uploadDocument()" class="w-full bg-purple-700 text-white py-2 rounded-lg font-bold">Upload</button>
+            </div>
+            <div id="doc-modal-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <script>
+        const DB = {
+            db: null,
+            init() {
+                return new Promise(resolve => {
+                    const req = indexedDB.open("Microfinance_Ledger_DB", 1);
+                    req.onupgradeneeded = e => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains("state")) db.createObjectStore("state", { keyPath: "id" });
+                    };
+                    req.onsuccess = e => { this.db = e.target.result; resolve(); };
+                    req.onerror = () => resolve();
+                });
+            },
+            saveState(data) {
+                if (!this.db) return;
+                const tx = this.db.transaction("state", "readwrite");
+                tx.objectStore("state").put({ id: "ledger_main", payload: data });
+            },
+            loadState() {
+                if (!this.db) return null;
+                return new Promise(resolve => {
+                    const tx = this.db.transaction("state", "readonly");
+                    const req = tx.objectStore("state").get("ledger_main");
+                    req.onsuccess = () => resolve(req.result ? req.result.payload : null);
+                    req.onerror = () => resolve(null);
+                });
+            }
+        };
+
+        let state = {
+            accounts: [
+                { role: "Administrator", username: "admin", email: "admin@example.com", phone: "+256700000001", password: "password123", name: "System Admin" },
+                { role: "Manager", username: "manager", email: "manager@example.com", phone: "+256700000002", password: "password123", name: "Branch Manager" },
+                { role: "Accountant", username: "accountant", email: "accountant@example.com", phone: "+256700000003", password: "password123", name: "Office Accountant" },
+                { role: "Loan Officer", username: "officer", email: "officer@example.com", phone: "+256700000004", password: "password123", name: "Field Officer" },
+                { role: "Cashier", username: "cashier", email: "cashier@example.com", phone: "+256700000005", password: "password123", name: "Branch Cashier" }
+            ],
+            currentUser: null,
+            company: {
+                name: "",
+                contact: "",
+                location: "",
+                about: "",
+                logo: ""
+            },
+            settings: {
+                countryCode: "UG",
+                countryName: "Uganda",
+                currency: "UGX",
+                dialCode: "+256",
+                applyOverduePenalty: true,
+                timeFormat: "24",
+                printReceiptEnabled: true
+            },
+            globalClients: [],
+            smsLogs: [],
+            clientDocuments: {},
+            loanFeeTiers: [
+                { min: 5000, max: 100000, fee: 5000 },
+                { min: 100001, max: 250000, fee: 10000 },
+                { min: 250001, max: 400000, fee: 14000 },
+                { min: 400001, max: 999999999, fee: 20000 }
+            ],
+            cashPosition: { cash: 0, mtn: 0, airtel: 0 },
+            branchData: {
+                clients: [],
+                officers: [],
+                bankings: [],
+                expenses: [],
+                capitalizations: [],
+                mmWithdrawals: [],
+                reversals: [],
+                batch: [],
+                savingsAccounts: {}
+            },
+            pendingRegistration: null
+        };
+
+        let selectedPostClient = null;
+        let selectedDisburseClient = null;
+        let selectedReversalClient = null;
+        let selectedReceiptClient = null;
+        let selectedSavingsNin = null;
+        let selectedStatementClient = null;
+        let currentStatementType = 'loan';
+        let activeDocNin = null;
+        let xPrinterCharacteristic = null;
+
+        const RegionManager = {
+            getCurrency() { return state.settings?.currency || "UGX"; },
+            getDialCode() { return state.settings?.dialCode || "+256"; },
+            normalizePhone(phone) {
+                if (!phone) return "";
+                const clean = String(phone).trim().replace(/\s+/g, "");
+                const dial = this.getDialCode();
+                const rawDial = dial.replace("+", "");
+                if (!clean || clean === dial) return "";
+                if (clean.startsWith("+")) return clean;
+                if (clean.startsWith("0")) return dial + clean.substring(1);
+                if (clean.startsWith(rawDial)) return "+" + clean;
+                return dial + clean;
+            },
+            formatPhoneForWhatsApp(phone) {
+                return this.normalizePhone(phone).replace(/^\+/, "");
+            },
+            syncLocaleUI() {
+                const curr = this.getCurrency();
+                document.querySelectorAll(".curr-code").forEach(el => { el.innerText = curr; });
+            }
+        };
+
+        const Utils = {
+            show(el) {
+                if (typeof el === 'string') el = document.getElementById(el);
+                if (!el) return;
+                el.classList.remove('hidden');
+                el.removeAttribute('hidden');
+            },
+            hide(el) {
+                if (typeof el === 'string') el = document.getElementById(el);
+                if (!el) return;
+                el.classList.add('hidden');
+                el.setAttribute('hidden', '');
+            },
+            toast(msg, duration = 3000) {
+                const t = document.createElement('div');
+                t.className = 'toast';
+                t.textContent = msg;
+                document.body.appendChild(t);
+                setTimeout(() => t.remove(), duration);
+            },
+            formatUGX(n) { return `${RegionManager.getCurrency()} ${(Number(n) || 0).toLocaleString()}`; },
+            formatNumber(n) { return (Number(n) || 0).toLocaleString(); },
+            formatDateDMY(isoStr) {
+                if (!isoStr) return "-";
+                const parts = String(isoStr).split("-");
+                return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : isoStr;
+            },
+            today() { return new Date().toISOString().split('T')[0]; },
+            now() { return new Date().toISOString().replace('T', ' ').substring(0, 19); },
+            timeNow() {
+                const now = new Date();
+                return state.settings?.timeFormat === '12'
+                    ? now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })
+                    : now.toTimeString().substring(0, 8);
+            },
+            generateId(prefix = 'id') { return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}`; },
+            confirmAction(msg) { return window.confirm(msg); },
+            debounce(fn, delay = 250) {
+                let timer;
+                return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); };
+            }
+        };
+
+        let _saveTimer = null;
+        const State = {
+            async load() {
+                await DB.init();
+                const saved = localStorage.getItem("ledger_state_v1") || await DB.loadState();
+                if (saved) {
+                    try {
+                        const parsed = typeof saved === 'string' ? JSON.parse(saved) : saved;
+                        state = {
+                            ...state,
+                            ...parsed,
+                            company: { ...state.company, ...(parsed.company || {}) },
+                            settings: { ...state.settings, ...(parsed.settings || {}) },
+                            cashPosition: { ...state.cashPosition, ...(parsed.cashPosition || {}) },
+                            branchData: { ...state.branchData, ...(parsed.branchData || {}) }
+                        };
+                    } catch (_) {}
+                }
+                this.runDailyAging();
+                this.restoreSession();
+            },
+            save() {
+                if (_saveTimer) clearTimeout(_saveTimer);
+                _saveTimer = setTimeout(() => {
+                    const payload = JSON.stringify(state);
+                    localStorage.setItem("ledger_state_v1", payload);
+                    DB.saveState(payload);
+                }, 300);
+            },
+            getActiveBranch() { return state.branchData; },
+            recalculateClientStatus(c, todayMid = new Date()) {
+                if (!c) return;
+                if ((c.balance || 0) <= 0) { c.arrears = 0; c.advance = 0; c.overdueDays = 0; return; }
+                todayMid.setHours(0, 0, 0, 0);
+                const dailyTarget = Number(c.dailyTarget) || 0;
+                const initialBal = Number(c.initialBalance) || Number(c.balance) || 0;
+                let daysElapsed = 0;
+                if (c.dateDisbursed) {
+                    const d = new Date(c.dateDisbursed);
+                    d.setHours(0, 0, 0, 0);
+                    daysElapsed = Math.max(0, Math.floor((todayMid - d) / 86400000));
+                }
+                const expected = Math.min(initialBal, daysElapsed * dailyTarget);
+                const actualPaid = Math.max(0, initialBal - (c.balance || 0));
+                const variance = expected - actualPaid;
+                if (variance > 0) {
+                    c.arrears = Math.round(variance);
+                    c.advance = 0;
+                    c.overdueDays = dailyTarget > 0 ? Math.max(1, Math.round(c.arrears / dailyTarget)) : daysElapsed;
+                } else {
+                    c.arrears = 0;
+                    c.advance = Math.round(Math.abs(variance));
+                    c.overdueDays = 0;
+                }
+            },
+            runDailyAging() {
+                const todayMid = new Date();
+                todayMid.setHours(0, 0, 0, 0);
+                (state.branchData?.clients || []).forEach(c => this.recalculateClientStatus(c, todayMid));
+                this.save();
+            },
+            restoreSession() {
+                const savedUser = localStorage.getItem("ledger_current_user_v1");
+                if (savedUser) {
+                    try {
+                        state.currentUser = JSON.parse(savedUser);
+                        document.getElementById("header-user-tag").innerText = `User: ${state.currentUser.username} (${state.currentUser.role})`;
+                        Utils.hide("auth-overlay");
+                    } catch (_) {}
+                }
+                this.updateCompanyHeader();
+            },
+            updateCompanyHeader() {
+                const name = state.company.name || "MICROFINANCE LEDGER";
+                document.getElementById("header-company-name").innerText = name;
+                document.getElementById("auth-portal-title").innerText = (state.company.name || "MICROFINANCE PORTAL").toUpperCase();
+                document.title = name;
+                const contactWrap = document.getElementById("header-company-contact-wrap");
+                const contactEl = document.getElementById("header-company-contact");
+                if (state.company.contact) {
+                    contactEl.innerText = state.company.contact;
+                    contactWrap.classList.remove("hidden");
+                } else {
+                    contactEl.innerText = "";
+                    contactWrap.classList.add("hidden");
+                }
+                document.getElementById("header-logo-container").innerHTML = state.company.logo
+                    ? `<img src="${state.company.logo}" alt="Logo" class="inline-block h-8 w-8 object-contain rounded-full bg-white p-0.5 mr-1">`
+                    : '';
+            }
+        };
+
+        const Validation = {
+            isRequired(val, label) {
+                if (!val || !String(val).trim()) { Utils.toast(`${label} is required`); return false; }
+                return true;
+            },
+            isPositiveAmount(val, label = 'Amount') {
+                const n = parseFloat(val);
+                if (isNaN(n) || n <= 0) { Utils.toast(`${label} must be greater than 0`); return false; }
+                return true;
+            },
+            isValidPhone(phone) {
+                const cleaned = String(phone || "").replace(/\s+/g, '');
+                if (!/^\+?[0-9]{7,15}$/.test(cleaned)) { Utils.toast("Invalid phone number"); return false; }
+                return true;
+            },
+            isValidEmail(email) {
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { Utils.toast("Invalid email address"); return false; }
+                return true;
+            },
+            isValidPassword(pwd) {
+                if (!pwd || pwd.length < 6) { Utils.toast("Password must be at least 6 characters"); return false; }
+                return true;
+            }
+        };
+
+        const PdfEngine = {
+            async generatePDF(title, headers, rows, summaryLines = [], orientation = "portrait") {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation });
+                const centerX = doc.internal.pageSize.getWidth() / 2;
+                let y = 14;
+                const headerLine = `${(state.company.name || "MICROFINANCE STATEMENT").toUpperCase()} ${state.company.location || ""}`.trim();
+                doc.setFontSize(13);
+                doc.setFont("helvetica", "bold");
+                doc.text(headerLine, centerX, y, { align: "center" });
+                y += 5;
+                doc.setFontSize(9.5);
+                doc.setFont("helvetica", "normal");
+                if (state.company.about) { doc.text(state.company.about, centerX, y, { align: "center" }); y += 4.5; }
+                if (state.company.contact) { doc.text(state.company.contact, centerX, y, { align: "center" }); y += 4.5; }
+                y += 3;
+                doc.setFontSize(11);
+                doc.setFont("helvetica", "bold");
+                doc.text(title, centerX, y, { align: "center" });
+                y += 6;
+                summaryLines.forEach(line => { doc.setFontSize(9); doc.text(line, centerX, y, { align: "center" }); y += 5; });
+                doc.autoTable({
+                    startY: y + 2,
+                    head: [headers],
+                    body: rows,
+                    styles: { fontSize: orientation === "landscape" ? 7.5 : 8.5, lineColor: [51, 65, 85], lineWidth: 0.2 },
+                    headStyles: { fillColor: [6, 182, 212], textColor: [15, 23, 42], fontStyle: 'bold' },
+                    theme: 'grid'
+                });
+                return doc;
+            }
+        };
+
+        const CashPosition = {
+            add(channel, amount) {
+                amount = Number(amount) || 0;
+                if (!amount) return;
+                if (String(channel).toLowerCase().includes('mtn')) state.cashPosition.mtn += amount;
+                else if (String(channel).toLowerCase().includes('airtel')) state.cashPosition.airtel += amount;
+                else state.cashPosition.cash += amount;
+                State.save();
+                this.render();
+            },
+            deduct(channel, amount) { this.add(channel, -Math.abs(amount)); },
+            withdrawFromMM() {
+                const channel = document.getElementById("cash-mm-channel").value;
+                const amount = parseFloat(document.getElementById("cash-mm-amount").value);
+                if (!Validation.isPositiveAmount(amount)) return;
+                const available = state.cashPosition[channel] || 0;
+                if (amount > available) { Utils.toast(`Insufficient ${channel.toUpperCase()} balance`); return; }
+                state.cashPosition[channel] -= amount;
+                state.cashPosition.cash += amount;
+                State.getActiveBranch().mmWithdrawals.push({
+                    id: Utils.generateId("mmw"), date: Utils.today(), timestamp: Date.now(),
+                    time: Utils.timeNow(), channel: channel.toUpperCase(), amount
+                });
+                document.getElementById("cash-mm-amount").value = "";
+                State.save();
+                this.render();
+                DailyWorkspace.render();
+                Utils.toast(`Withdrew ${Utils.formatUGX(amount)} to Cash at Hand`);
+            },
+            render() {
+                const cash = state.cashPosition.cash || 0;
+                const mtn = state.cashPosition.mtn || 0;
+                const airtel = state.cashPosition.airtel || 0;
+                document.getElementById("cash-at-hand").innerText = Utils.formatUGX(cash);
+                document.getElementById("cash-mtn").innerText = Utils.formatUGX(mtn);
+                document.getElementById("cash-airtel").innerText = Utils.formatUGX(airtel);
+                document.getElementById("cash-total").innerText = Utils.formatUGX(cash + mtn + airtel);
+                document.getElementById("cash-threshold-display").innerText = Utils.formatUGX(500000);
+                if (cash < 500000) Utils.show("cash-low-balance-banner"); else Utils.hide("cash-low-balance-banner");
+            }
+        };
+
+        const UI = {
+            show(id) { Utils.show(id); },
+            hide(id) { Utils.hide(id); },
+            triggerQuickPrint() { window.print(); },
+            showTab(tabId) {
+                document.querySelectorAll(".tab-content").forEach(el => Utils.hide(el));
+                Utils.show(tabId);
+                document.querySelectorAll(".nav-btn").forEach(btn => {
+                    btn.classList.remove("dyn-bg", "text-white", "shadow-md");
+                    btn.classList.add("bg-slate-800", "border-slate-700");
+                });
+                const activeBtn = document.getElementById(`nav-btn-${tabId}`);
+                if (activeBtn) {
+                    activeBtn.classList.remove("bg-slate-800", "border-slate-700");
+                    activeBtn.classList.add("dyn-bg", "text-white", "shadow-md");
+                }
+                if (tabId === 'tab-aging') Aging.render();
+                if (tabId === 'tab-daily-workspace') DailyWorkspace.render();
+                if (tabId === 'tab-cash') CashPosition.render();
+                if (tabId === 'tab-reports') Reports.updateDashboard();
+                if (tabId === 'tab-unified-clients') Clients.renderMasterDirectory();
+                if (tabId === 'tab-officers') Staff.renderHub();
+                if (tabId === 'tab-sms-logs') SMS.renderLogs();
+                if (tabId === 'tab-loan-ops') LoanOps.onCategoryChange();
+                if (tabId === 'tab-admin-settings') {
+                    document.getElementById("set-company-name").value = state.company.name || "";
+                    document.getElementById("set-company-contact").value = state.company.contact || "";
+                    document.getElementById("set-company-location").value = state.company.location || "";
+                    document.getElementById("set-company-about").value = state.company.about || "";
+                    document.getElementById("setting-time-format").value = state.settings?.timeFormat || '24';
+                }
+            },
+            refreshAll() {
+                RegionManager.syncLocaleUI();
+                Staff.populateDropdowns();
+                Staff.renderHub();
+                Banking.renderHistory();
+                Expenses.renderHistory();
+                Capital.renderQueue();
+                Defaulters.render();
+                Aging.render();
+                Clients.renderMasterDirectory();
+                SMS.renderLogs();
+                SMS.populateQuickClients();
+                Posting.renderBatchList();
+                DailyWorkspace.render();
+                CashPosition.render();
+                Reports.updateDashboard();
+            }
+        };
+
+        const Auth = {
+            switchTab(type) {
+                Utils.hide("auth-form-verify");
+                Utils.show(type === 'login' ? "auth-form-login" : "auth-form-register");
+                Utils.hide(type === 'login' ? "auth-form-register" : "auth-form-login");
+                document.getElementById("tab-btn-login").className = type === 'login' ? "w-1/2 py-2 rounded-lg bg-white text-slate-900 shadow-sm" : "w-1/2 py-2 rounded-lg text-slate-500";
+                document.getElementById("tab-btn-register").className = type === 'register' ? "w-1/2 py-2 rounded-lg bg-white text-slate-900 shadow-sm" : "w-1/2 py-2 rounded-lg text-slate-500";
+            },
+            togglePasswordVisibility() {
+                const p = document.getElementById("login-password");
+                const e = document.getElementById("password-eye-icon");
+                const show = p.type === "password";
+                p.type = show ? "text" : "password";
+                e.className = show ? "fa-solid fa-eye-slash text-xs" : "fa-solid fa-eye text-xs";
+            },
+            handleRegister() {
+                const role = document.getElementById("reg-role").value;
+                const username = document.getElementById("reg-username").value.trim();
+                const email = document.getElementById("reg-email").value.trim().toLowerCase();
+                const phone = RegionManager.normalizePhone(document.getElementById("reg-phone").value);
+                const password = document.getElementById("reg-password").value.trim();
+                if (!Validation.isRequired(username, "Username") || !Validation.isValidEmail(email) || !Validation.isValidPhone(phone) || !Validation.isValidPassword(password)) return;
+                if (state.accounts.some(a => a.username.toLowerCase() === username.toLowerCase())) { Utils.toast("Username already exists"); return; }
+                const code = String(Math.floor(100000 + Math.random() * 900000));
+                state.pendingRegistration = { role, username, email, phone, password, name: username, code };
+                State.save();
+                Utils.toast(`Verification code: ${code}`, 8000);
+                Utils.hide("auth-form-register");
+                Utils.show("auth-form-verify");
+            },
+            completeRegistration() {
+                const entered = (document.getElementById("reg-verify-code").value || "").trim();
+                const pending = state.pendingRegistration;
+                if (!pending || entered !== pending.code) { Utils.toast("Invalid verification code"); return; }
+                state.accounts.push({ role: pending.role, username: pending.username, email: pending.email, phone: pending.phone, password: pending.password, name: pending.name });
+                state.pendingRegistration = null;
+                State.save();
+                this.switchTab('login');
+                document.getElementById("login-identifier").value = pending.username;
+                Utils.toast("Account created");
+            },
+            cancelVerification() {
+                state.pendingRegistration = null;
+                State.save();
+                this.switchTab('register');
+            },
+            handleLogin() {
+                const iden = document.getElementById("login-identifier").value.trim();
+                const pwd = document.getElementById("login-password").value.trim();
+                const acc = state.accounts.find(a => (a.username === iden || a.email === iden) && a.password === pwd);
+                if (!acc) { Utils.toast("Incorrect credentials"); return; }
+                state.currentUser = acc;
+                localStorage.setItem("ledger_current_user_v1", JSON.stringify(acc));
+                document.getElementById("header-user-tag").innerText = `User: ${acc.username} (${acc.role})`;
+                Utils.hide("auth-overlay");
+                State.save();
+                UI.refreshAll();
+                Utils.toast(`Welcome ${acc.name || acc.username}`);
+            },
+            lockApp() {
+                localStorage.removeItem("ledger_current_user_v1");
+                state.currentUser = null;
+                Utils.show("auth-overlay");
+            },
+            openForgotModal() { Utils.show("forgot-password-modal"); },
+            executePasswordReset() {
+                const iden = document.getElementById("forgot-input-id").value.trim();
+                const pwd = document.getElementById("forgot-new-pwd").value.trim();
+                if (!Validation.isRequired(iden, "Email or Phone") || !Validation.isValidPassword(pwd)) return;
+                const norm = RegionManager.normalizePhone(iden);
+                const acc = state.accounts.find(a => a.email === iden || a.phone === iden || a.phone === norm || a.username === iden);
+                if (!acc) { Utils.toast("Account not found"); return; }
+                acc.password = pwd;
+                State.save();
+                UI.hide("forgot-password-modal");
+                Utils.toast("Password updated");
+            }
+        };
+
+        const LoanFees = {
+            calculate(p) {
+                const amt = Number(p) || 0;
+                if (amt <= 0) return 0;
+                const tier = (state.loanFeeTiers || []).find(t => amt >= t.min && amt <= t.max);
+                return tier ? tier.fee : 20000;
+            }
+        };
+
+        const AdminSettings = {
+            handleLogoUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    state.company.logo = e.target.result;
+                    State.save();
+                    State.updateCompanyHeader();
+                    document.getElementById("logo-preview-container").innerHTML = `<img src="${state.company.logo}" class="h-12 w-12 object-contain rounded border">`;
+                    Utils.toast("Logo uploaded");
+                };
+                reader.readAsDataURL(file);
+            },
+            saveCompanyProfile() {
+                state.company.name = document.getElementById("set-company-name").value.trim();
+                state.company.contact = document.getElementById("set-company-contact").value.trim();
+                state.company.location = document.getElementById("set-company-location").value.trim();
+                state.company.about = document.getElementById("set-company-about").value.trim();
+                State.save();
+                State.updateCompanyHeader();
+                Aging.render();
+                Utils.toast("Profile saved");
+            },
+            setTimeFormat(format) {
+                state.settings.timeFormat = format === '12' ? '12' : '24';
+                State.save();
+                Utils.toast(`Clock format: ${state.settings.timeFormat}-hour`);
+            }
+        };
+
+        const BackupManager = {
+            backupToGmail() {
+                const label = state.company.name || "MICROFINANCE LEDGER";
+                const subject = encodeURIComponent(`[BACKUP] ${label} - ${Utils.today()}`);
+                const body = encodeURIComponent(JSON.stringify(state, null, 2));
+                window.location.href = `mailto:?subject=${subject}&body=${body}`;
+            },
+            exportJSON() {
+                const link = document.createElement("a");
+                link.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+                link.download = `LEDGER_BACKUP_${Utils.today()}.json`;
+                link.click();
+                Utils.toast("JSON exported");
+            },
+            importJSON(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        if (parsed?.branchData) {
+                            state = parsed;
+                            State.runDailyAging();
+                            UI.refreshAll();
+                            Utils.toast("Backup restored");
+                        }
+                    } catch (_) { Utils.toast("Invalid JSON file"); }
+                };
+                reader.readAsText(file);
+            }
+        };
+
+        const Posting = {
+            searchClients(query) {
+                const resultsDiv = document.getElementById("post-search-results");
+                if (!query || !query.trim()) { Utils.hide(resultsDiv); return; }
+                const q = query.toLowerCase();
+                const matches = State.getActiveBranch().clients.filter(c =>
+                    c.name.toLowerCase().includes(q) || (c.nin && c.nin.toLowerCase().includes(q)) || (c.phone && c.phone.includes(q))
+                );
+                resultsDiv.innerHTML = matches.map(c => `
+                    <div onclick="Posting.selectClient('${c.id}')" class="p-3 hover:bg-slate-100 cursor-pointer text-xs flex justify-between">
+                        <div><strong>${c.name}</strong> <span class="text-slate-500">(${c.nin})</span></div>
+                        <span class="font-bold text-blue-700">${Utils.formatUGX(c.balance || 0)}</span>
+                    </div>
+                `).join('') || `<div class="p-3 text-slate-400 text-xs">No matches</div>`;
+                Utils.show(resultsDiv);
+            },
+            searchClientsDebounced: Utils.debounce(q => Posting.searchClients(q), 220),
+            selectClient(clientId) {
+                selectedPostClient = State.getActiveBranch().clients.find(c => c.id === clientId);
+                Utils.hide("post-search-results");
+                document.getElementById("post-search").value = "";
+                if (!selectedPostClient) return;
+                State.recalculateClientStatus(selectedPostClient);
+                document.getElementById("post-client-name").innerText = selectedPostClient.name;
+                document.getElementById("post-client-acc").innerText = `NIN: ${selectedPostClient.nin || "N/A"} | ${selectedPostClient.id}`;
+                document.getElementById("post-client-type-info").innerText = selectedPostClient.category || 'OTHERS';
+                document.getElementById("post-client-call").href = "tel:" + (selectedPostClient.phone || "");
+                document.getElementById("post-daily").innerText = Utils.formatUGX(selectedPostClient.dailyTarget || 0);
+                document.getElementById("post-arrears").innerText = Utils.formatUGX(selectedPostClient.arrears || 0);
+                document.getElementById("post-advance").innerText = Utils.formatUGX(selectedPostClient.advance || 0);
+                document.getElementById("post-balance").innerText = Utils.formatUGX(selectedPostClient.balance || 0);
+                document.getElementById("post-aging-badge").innerText = `${selectedPostClient.overdueDays || 0}d`;
+                const zeroBal = (selectedPostClient.balance || 0) <= 0;
+                if (zeroBal) { Utils.show("zero-balance-warning"); Utils.hide("post-inputs-container"); Utils.hide("add-to-batch-btn"); }
+                else { Utils.hide("zero-balance-warning"); Utils.show("post-inputs-container"); Utils.show("add-to-batch-btn"); }
+                Utils.show("post-selected-card");
+                Utils.show("post-form");
+            },
+            addToBatch() {
+                if (!selectedPostClient || (selectedPostClient.balance || 0) <= 0) return;
+                const amt = parseFloat(document.getElementById("post-amount").value);
+                if (!Validation.isPositiveAmount(amt, "Payment Amount")) return;
+                State.getActiveBranch().batch.push({
+                    clientId: selectedPostClient.id, clientName: selectedPostClient.name,
+                    amount: amt, channel: document.getElementById("post-channel").value, date: Utils.today()
+                });
+                document.getElementById("post-amount").value = "";
+                State.save();
+                this.renderBatchList();
+                Utils.toast("Added to batch");
+            },
+            renderBatchList() {
+                const batch = State.getActiveBranch().batch;
+                document.getElementById("batch-count").innerText = batch.length;
+                document.getElementById("batch-list").innerHTML = batch.length
+                    ? batch.map((item, idx) => `
+                        <div class="bg-white p-2.5 border rounded flex justify-between text-xs items-center">
+                            <span>${item.clientName} — ${Utils.formatUGX(item.amount)} (${item.channel})</span>
+                            <button onclick="Posting.removeFromBatch(${idx})" class="text-red-500 font-bold px-2">Remove</button>
+                        </div>`).join('')
+                    : `<p class="text-xs text-slate-400 py-4 text-center">No items in batch</p>`;
+            },
+            removeFromBatch(idx) {
+                State.getActiveBranch().batch.splice(idx, 1);
+                State.save();
+                this.renderBatchList();
+            },
+            async postAllBatch() {
+                const branch = State.getActiveBranch();
+                if (!branch.batch.length || !Utils.confirmAction(`Post ${branch.batch.length} payment(s)?`)) return;
+                const companyHeading = state.company.name || "RECEIPT";
+                let receiptText = `${companyHeading}\nREPAYMENT RECEIPT\nDate: ${Utils.today()} ${Utils.timeNow()}\n--------------------------------\n`;
+                const baseTs = Date.now();
+                branch.batch.forEach((item, index) => {
+                    const client = branch.clients.find(c => c.id === item.clientId);
+                    if (!client) return;
+                    const prevBal = client.balance || 0;
+                    client.balance = Math.max(0, prevBal - item.amount);
+                    State.recalculateClientStatus(client);
+                    client.history = client.history || [];
+                    client.history.push({
+                        id: Utils.generateId("txn"), type: 'Repayment', amount: item.amount,
+                        date: item.date, timestamp: baseTs + index, time: Utils.timeNow(),
+                        channel: item.channel, prevBalance: prevBal, newBalance: client.balance, arrears: client.arrears || 0
+                    });
+                    CashPosition.add(item.channel, item.amount);
+                    receiptText += `${client.name} | ${item.channel}\nPaid: ${Utils.formatUGX(item.amount)} | Bal: ${Utils.formatUGX(client.balance)}\n--------------------------------\n`;
+                    SMS.dispatch(client.phone, `Dear ${client.name}, payment of ${Utils.formatUGX(item.amount)} received. Balance: ${Utils.formatUGX(client.balance)}.`, 'Repayment');
+                });
+                branch.batch = [];
+                State.save();
+                this.renderBatchList();
+                if (selectedPostClient) this.selectClient(selectedPostClient.id);
+                await Printer.printToXPrinter(receiptText);
+                UI.refreshAll();
+                Utils.toast("Batch posted");
+            },
+            searchReceiptClients(query) {
+                const resultsDiv = document.getElementById("manual-receipt-results");
+                if (!query) { Utils.hide(resultsDiv); selectedReceiptClient = null; return; }
+                const q = query.toLowerCase();
+                const matches = State.getActiveBranch().clients.filter(c => c.name.toLowerCase().includes(q) || (c.nin && c.nin.toLowerCase().includes(q)));
+                resultsDiv.innerHTML = matches.map(c => `<div onclick="Posting.selectReceiptClient('${c.id}')" class="p-2 hover:bg-slate-100 cursor-pointer text-xs"><strong>${c.name}</strong> (${c.nin})</div>`).join('');
+                Utils.show(resultsDiv);
+            },
+            searchReceiptClientsDebounced: Utils.debounce(q => Posting.searchReceiptClients(q), 220),
+            selectReceiptClient(id) {
+                selectedReceiptClient = State.getActiveBranch().clients.find(c => c.id === id);
+                Utils.hide("manual-receipt-results");
+                document.getElementById("manual-receipt-client-query").value = selectedReceiptClient ? selectedReceiptClient.name : "";
+            },
+            async dispatchReceipt(channel) {
+                const dt = document.getElementById("manual-receipt-date").value;
+                if (!dt || !selectedReceiptClient) { Utils.toast("Select date and client"); return; }
+                const txn = (selectedReceiptClient.history || []).find(h => h.date === dt);
+                if (!txn) { Utils.toast("No transaction on selected date"); return; }
+                const companyHeading = state.company.name || "RECEIPT";
+                const text = `${companyHeading}\n${txn.type.toUpperCase()} RECEIPT\nDate: ${txn.date}\nClient: ${selectedReceiptClient.name}\nAmount: ${Utils.formatUGX(txn.amount)}\nBalance: ${Utils.formatUGX(txn.newBalance ?? selectedReceiptClient.balance)}\n`;
+                if (channel === 'PRINT') await Printer.printToXPrinter(text, true);
+                else if (channel === 'SMS') SMS.dispatch(selectedReceiptClient.phone, text, 'Receipt');
+                else if (channel === 'WHATSAPP') {
+                    const waPhone = RegionManager.formatPhoneForWhatsApp(selectedReceiptClient.phone);
+                    window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`, '_blank');
+                }
+            }
+        };
+
+        const Statements = {
+            searchClients(query) {
+                const resultsDiv = document.getElementById("statement-search-results");
+                if (!query) { Utils.hide(resultsDiv); return; }
+                const q = query.toLowerCase();
+                const matches = State.getActiveBranch().clients.filter(c => c.name.toLowerCase().includes(q) || (c.nin && c.nin.toLowerCase().includes(q)));
+                resultsDiv.innerHTML = matches.map(c => `<div onclick="Statements.selectClient('${c.id}')" class="p-2 hover:bg-slate-100 cursor-pointer text-xs"><strong>${c.name}</strong> (${c.nin})</div>`).join('');
+                Utils.show(resultsDiv);
+            },
+            searchClientsDebounced: Utils.debounce(q => Statements.searchClients(q), 220),
+            selectClient(clientId) {
+                selectedStatementClient = State.getActiveBranch().clients.find(c => c.id === clientId);
+                Utils.hide("statement-search-results");
+                document.getElementById("statement-client-search").value = "";
+                if (!selectedStatementClient) return;
+                document.getElementById("stmt-client-name-display").innerText = selectedStatementClient.name;
+                document.getElementById("stmt-client-details-display").innerText = `NIN: ${selectedStatementClient.nin} | Phone: ${selectedStatementClient.phone}`;
+                Utils.show("statement-client-info-card");
+                this.renderTable();
+            },
+            setStatementType(type) {
+                currentStatementType = type;
+                document.getElementById("stmt-type-loan").className = type === 'loan' ? "w-1/2 py-2 rounded-lg bg-white text-slate-900 shadow-sm" : "w-1/2 py-2 rounded-lg text-slate-500";
+                document.getElementById("stmt-type-savings").className = type === 'savings' ? "w-1/2 py-2 rounded-lg bg-white text-slate-900 shadow-sm" : "w-1/2 py-2 rounded-lg text-slate-500";
+                if (selectedStatementClient) this.renderTable();
+            },
+            getRows() {
+                if (!selectedStatementClient) return [];
+                if (currentStatementType === 'loan') {
+                    return (selectedStatementClient.history || []).map(h => [`${h.date} ${h.time || ''}`, h.type, h.channel || h.reason || '-', Utils.formatUGX(h.amount || 0)]);
+                }
+                const sav = State.getActiveBranch().savingsAccounts[selectedStatementClient.nin] || { history: [] };
+                return (sav.history || []).map(sh => [`${sh.date} ${sh.time || ''}`, `Savings ${sh.type}`, '-', Utils.formatUGX(sh.amount || 0)]);
+            },
+            renderTable() {
+                const rows = this.getRows();
+                document.getElementById("statement-table-body").innerHTML = rows.length
+                    ? rows.map(r => `<tr><td class="p-3 font-mono text-[11px]">${r[0]}</td><td class="p-3 font-semibold">${r[1]}</td><td class="p-3">${r[2]}</td><td class="p-3 text-right font-mono font-bold">${r[3]}</td></tr>`).join('')
+                    : `<tr><td colspan="4" class="p-4 text-center text-slate-400">No transactions</td></tr>`;
+            },
+            async printXPrinter() {
+                if (!selectedStatementClient) return;
+                const companyHeading = state.company.name || "STATEMENT";
+                const txt = `${companyHeading}\nSTATEMENT: ${selectedStatementClient.name}\n` + this.getRows().map(r => `${r[0]} | ${r[1]} | ${r[3]}`).join('\n');
+                await Printer.printToXPrinter(txt, true);
+            },
+            async downloadPDF() {
+                if (!selectedStatementClient) return;
+                const doc = await PdfEngine.generatePDF(`${currentStatementType.toUpperCase()} STATEMENT`, ["Date & Time", "Type", "Detail", "Amount"], this.getRows(), [`Client: ${selectedStatementClient.name} (${selectedStatementClient.nin})`]);
+                doc.save(`Statement_${selectedStatementClient.nin}_${Utils.today()}.pdf`);
+            },
+            shareWhatsApp() {
+                if (!selectedStatementClient?.phone) return;
+                window.open(`https://wa.me/${RegionManager.formatPhoneForWhatsApp(selectedStatementClient.phone)}?text=${encodeURIComponent(`Hello ${selectedStatementClient.name}, your statement has been generated.`)}`, '_blank');
+            }
+        };
+
+        const Disburse = {
+            getSavedGuarantors(nin, clientObj = null) {
+                const map = new Map();
+                const add = (name, phone) => {
+                    if (name && !map.has(name.toLowerCase())) map.set(name.toLowerCase(), { name: name.trim(), phone: (phone || "").trim() });
+                };
+                if (clientObj) { add(clientObj.guarantor, clientObj.guarantorPhone); (clientObj.savedGuarantors || []).forEach(g => add(g.name, g.phone)); }
+                const gc = state.globalClients.find(c => c.nin === nin);
+                if (gc) { add(gc.guarantor, gc.guarantorPhone); (gc.savedGuarantors || []).forEach(g => add(g.name, g.phone)); }
+                return Array.from(map.values());
+            },
+            onExistingGuarantorModeChange(mode) {
+                Utils.show(mode === 'new' ? "existing-new-guarantor-panel" : "existing-saved-guarantor-panel");
+                Utils.hide(mode === 'new' ? "existing-saved-guarantor-panel" : "existing-new-guarantor-panel");
+            },
+            onSavedGuarantorSelect(idxStr) {
+                const list = this.getSavedGuarantors(selectedDisburseClient?.nin, selectedDisburseClient);
+                const g = list[parseInt(idxStr, 10)];
+                document.getElementById("existing-saved-guarantor-preview").innerHTML = g ? `Selected: <strong>${g.name}</strong> (${g.phone || 'N/A'})` : "";
+            },
+            toggleClientMode(isNew) {
+                Utils.show(isNew ? "new-client-fields" : "existing-client-fields");
+                Utils.hide(isNew ? "existing-client-fields" : "new-client-fields");
+                if (isNew) Utils.hide("existing-guarantor-box");
+            },
+            toggleBodaPlateInput() {
+                const isBoda = document.getElementById("new-client-category").value === "BODABODA";
+                Utils.show("new-plate-container");
+                if (!isBoda) Utils.hide("new-plate-container");
+            },
+            checkGuarantorExposure(name) {
+                if (!name || name.trim().length < 2) { Utils.hide("guarantor-exposure-alert"); return 0; }
+                const count = State.getActiveBranch().clients.filter(c => c.guarantor && c.guarantor.toLowerCase().trim() === name.toLowerCase().trim() && (c.balance || 0) > 0).length;
+                const btn = document.getElementById("disburse-submit-btn");
+                if (count >= 4) {
+                    document.getElementById("guarantor-exposure-msg").innerText = `${name} already guarantees ${count} active loans (max 4).`;
+                    Utils.show("guarantor-exposure-alert");
+                    btn.disabled = true;
+                } else {
+                    Utils.hide("guarantor-exposure-alert");
+                    btn.disabled = false;
+                }
+                return count;
+            },
+            checkNinDuplicate(nin) {
+                if (!nin) return;
+                const active = State.getActiveBranch().clients.find(c => c.nin && c.nin.toUpperCase() === nin.toUpperCase() && (c.balance || 0) > 0);
+                const btn = document.getElementById("disburse-submit-btn");
+                if (active) {
+                    document.getElementById("disburse-active-loan-msg").innerText = `${nin} has active balance ${Utils.formatUGX(active.balance)}.`;
+                    Utils.show("disburse-active-loan-warning");
+                    btn.disabled = true;
+                } else {
+                    Utils.hide("disburse-active-loan-warning");
+                    btn.disabled = false;
+                }
+            },
+            searchClients(query) {
+                const div = document.getElementById("disburse-search-results");
+                if (!query) { Utils.hide(div); return; }
+                const q = query.toLowerCase();
+                const matches = state.globalClients.filter(c => c.name.toLowerCase().includes(q) || c.nin.toLowerCase().includes(q));
+                div.innerHTML = matches.map(c => `<div onclick="Disburse.selectByNin('${c.nin}')" class="p-2 hover:bg-slate-100 cursor-pointer text-xs"><strong>${c.name}</strong> (${c.nin})</div>`).join('');
+                Utils.show(div);
+            },
+            searchClientsDebounced: Utils.debounce(q => Disburse.searchClients(q), 220),
+            selectByNin(nin) {
+                this.checkNinDuplicate(nin);
+                selectedDisburseClient = state.globalClients.find(c => c.nin === nin);
+                Utils.hide("disburse-search-results");
+                document.getElementById("disburse-search").value = "";
+                document.getElementById("disburse-selected-name").innerText = selectedDisburseClient ? `Selected: ${selectedDisburseClient.name}` : "";
+                if (!selectedDisburseClient) return;
+                const savedList = this.getSavedGuarantors(nin, selectedDisburseClient);
+                const sel = document.getElementById("existing-saved-guarantor-select");
+                if (savedList.length) {
+                    document.getElementById("g-mode-saved").checked = true;
+                    sel.innerHTML = savedList.map((g, i) => `<option value="${i}">${g.name} (${g.phone || 'N/A'})</option>`).join('');
+                    this.onExistingGuarantorModeChange('saved');
+                    this.onSavedGuarantorSelect("0");
+                } else {
+                    document.getElementById("g-mode-new").checked = true;
+                    this.onExistingGuarantorModeChange('new');
+                }
+                Utils.show("existing-guarantor-box");
+            },
+            liveCalculate() {
+                const p = parseFloat(document.getElementById("disburse-principal").value) || 0;
+                const r = parseFloat(document.getElementById("disburse-rate").value) || 0;
+                const days = parseFloat(document.getElementById("disburse-days").value) || 30;
+                const fee = LoanFees.calculate(p);
+                const interest = p * (r / 100);
+                const tot = p + interest;
+                document.getElementById("dis-base").innerText = Utils.formatUGX(p);
+                document.getElementById("dis-fee").innerText = Utils.formatUGX(fee);
+                document.getElementById("dis-interest").innerText = Utils.formatUGX(interest);
+                document.getElementById("dis-total").innerText = Utils.formatUGX(tot);
+                document.getElementById("dis-daily").innerText = Utils.formatUGX(Math.round(tot / days));
+            },
+            process() {
+                const isNew = document.querySelector('input[name="client-type"]:checked').value === "new";
+                const officerId = document.getElementById("disburse-officer-select").value;
+                const p = parseFloat(document.getElementById("disburse-principal").value) || 0;
+                const r = parseFloat(document.getElementById("disburse-rate").value) || 0;
+                const days = parseFloat(document.getElementById("disburse-days").value) || 30;
+                if (!Validation.isRequired(officerId, "Staff") || !Validation.isPositiveAmount(p, "Principal")) return;
+
+                let nin, name, phone, address, guarantor, guarantorPhone, category = "OTHERS", plate = "";
+                if (isNew) {
+                    nin = document.getElementById("new-nin").value.trim().toUpperCase();
+                    name = document.getElementById("new-name").value.trim();
+                    phone = RegionManager.normalizePhone(document.getElementById("new-phone").value);
+                    address = document.getElementById("new-address").value.trim();
+                    guarantor = document.getElementById("new-guarantor").value.trim();
+                    guarantorPhone = RegionManager.normalizePhone(document.getElementById("new-guarantor-phone").value);
+                    category = document.getElementById("new-client-category").value;
+                    plate = document.getElementById("new-number-plate")?.value.trim().toUpperCase() || "";
+                    if (!Validation.isRequired(nin, "NIN") || !Validation.isRequired(name, "Name") || !Validation.isValidPhone(phone) || !Validation.isRequired(guarantor, "Guarantor") || !Validation.isValidPhone(guarantorPhone)) return;
+                    state.globalClients.push({ nin, name, phone, address, guarantor, guarantorPhone, savedGuarantors: [{ name: guarantor, phone: guarantorPhone }], category, plate });
+                } else {
+                    if (!selectedDisburseClient) { Utils.toast("Select a client"); return; }
+                    ({ nin, name, phone, address, category, plate } = selectedDisburseClient);
+                    const gMode = document.querySelector('input[name="existing-guarantor-mode"]:checked')?.value || 'saved';
+                    if (gMode === 'new') {
+                        guarantor = document.getElementById("existing-new-guarantor-name").value.trim();
+                        guarantorPhone = RegionManager.normalizePhone(document.getElementById("existing-new-guarantor-phone").value);
+                        if (!Validation.isRequired(guarantor, "New Guarantor Name") || !Validation.isValidPhone(guarantorPhone)) return;
+                        selectedDisburseClient.savedGuarantors = selectedDisburseClient.savedGuarantors || [];
+                        selectedDisburseClient.savedGuarantors.push({ name: guarantor, phone: guarantorPhone });
+                    } else {
+                        const list = this.getSavedGuarantors(nin, selectedDisburseClient);
+                        const chosen = list[parseInt(document.getElementById("existing-saved-guarantor-select").value || "0", 10)];
+                        if (!chosen) { Utils.toast("Select a guarantor"); return; }
+                        guarantor = chosen.name;
+                        guarantorPhone = chosen.phone || "";
+                    }
+                    selectedDisburseClient.guarantor = guarantor;
+                    selectedDisburseClient.guarantorPhone = guarantorPhone;
+                }
+
+                const branch = State.getActiveBranch();
+                if (branch.clients.some(c => c.nin === nin && (c.balance || 0) > 0)) { Utils.toast("Client has an active loan"); return; }
+                if (this.checkGuarantorExposure(guarantor) >= 4) return;
+
+                const fee = LoanFees.calculate(p);
+                const netCashOut = p - fee;
+                const interest = p * (r / 100);
+                const total = p + interest;
+                const nowTs = Date.now();
+                const due = new Date(nowTs + 86400000).toISOString().split('T')[0];
+                const deadline = new Date(nowTs + days * 86400000).toISOString().split('T')[0];
+
+                branch.clients.push({
+                    id: Utils.generateId("cli"), nin, name, phone, address, guarantor, guarantorPhone, category, plate, officerId,
+                    principal: p, processingFee: fee, interestAmount: interest, initialBalance: total, balance: total,
+                    dailyTarget: Math.round(total / days), arrears: 0, advance: 0,
+                    dateDisbursed: Utils.today(), dueDate: due, timestamp: nowTs, time: Utils.timeNow(), deadlineDate: deadline, overdueDays: 0,
+                    history: [{ id: Utils.generateId("txn"), type: 'Disbursement', amount: total, date: Utils.today(), timestamp: nowTs, time: Utils.timeNow(), principal: p, processingFee: fee, interest }]
+                });
+                branch.savingsAccounts[nin] = branch.savingsAccounts[nin] || { balance: 0, history: [] };
+                CashPosition.deduct('cash', netCashOut);
+                State.save();
+                UI.refreshAll();
+                document.getElementById("disburse-principal").value = "";
+                Utils.toast("Loan disbursed");
+            }
+        };
+
+        const Savings = {
+            searchClients(query) {
+                const div = document.getElementById("savings-search-results");
+                const q = (query || "").toLowerCase();
+                const matches = State.getActiveBranch().clients.filter(c => c.name.toLowerCase().includes(q) || (c.nin && c.nin.toLowerCase().includes(q)));
+                div.innerHTML = matches.map(c => `<div onclick="Savings.selectClient('${c.nin}', '${c.name.replace(/'/g, "\\'")}')" class="p-2 hover:bg-slate-100 cursor-pointer text-xs"><strong>${c.name}</strong></div>`).join('');
+                Utils.show(div);
+            },
+            searchClientsDebounced: Utils.debounce(q => Savings.searchClients(q), 220),
+            selectClient(nin, name) {
+                selectedSavingsNin = nin;
+                Utils.hide("savings-search-results");
+                const branch = State.getActiveBranch();
+                branch.savingsAccounts[nin] = branch.savingsAccounts[nin] || { balance: 0, history: [] };
+                document.getElementById("sav-client-name").innerText = `${name} (${nin})`;
+                document.getElementById("sav-client-balance").innerText = (branch.savingsAccounts[nin].balance || 0).toLocaleString();
+                Utils.show("savings-client-card");
+            },
+            processTransaction() {
+                if (!selectedSavingsNin) { Utils.toast("Select a client"); return; }
+                const amt = parseFloat(document.getElementById("sav-amount").value);
+                const type = document.getElementById("sav-type").value;
+                if (!Validation.isPositiveAmount(amt)) return;
+                const sav = State.getActiveBranch().savingsAccounts[selectedSavingsNin];
+                if (type === 'WITHDRAWAL' && sav.balance < amt) { Utils.toast("Insufficient savings"); return; }
+                if (type === 'WITHDRAWAL') { sav.balance -= amt; CashPosition.deduct('cash', amt); }
+                else { sav.balance += amt; CashPosition.add('cash', amt); }
+                sav.history.push({ id: Utils.generateId("sav"), date: Utils.today(), timestamp: Date.now(), time: Utils.timeNow(), type, amount: amt });
+                document.getElementById("sav-amount").value = "";
+                State.save();
+                this.selectClient(selectedSavingsNin, document.getElementById("sav-client-name").innerText.split(' (')[0]);
+                DailyWorkspace.render();
+                Utils.toast("Savings updated");
+            }
+        };
+
+        const LoanOps = {
+            _loanTxns: [],
+            isDisbursementReversible(txn, client) {
+                if (!txn || txn.type !== 'Disbursement') return true;
+                const ts = txn.timestamp || client?.timestamp || Date.parse(`${txn.date}T00:00:00`);
+                return typeof ts === 'number' && !isNaN(ts) && (Date.now() - ts) <= 86400000;
+            },
+            onReversalTxnSelectChange() {
+                const cat = document.getElementById("reversal-category").value;
+                const sel = document.getElementById("rev-transaction-select");
+                const btn = document.getElementById("rev-execute-btn");
+                if (cat === "LOAN" && sel.value !== "") {
+                    const txn = this._loanTxns[parseInt(sel.value, 10)];
+                    if (txn?.type === "Disbursement" && !this.isDisbursementReversible(txn, selectedReversalClient)) {
+                        Utils.show("rev-24hr-notice");
+                        btn.disabled = true;
+                        return;
+                    }
+                }
+                Utils.hide("rev-24hr-notice");
+                btn.disabled = false;
+            },
+            onCategoryChange() {
+                const cat = document.getElementById("reversal-category").value;
+                const branch = State.getActiveBranch();
+                const sel = document.getElementById("rev-transaction-select");
+                selectedReversalClient = null;
+                Utils.hide("reversal-card");
+                Utils.hide("rev-24hr-notice");
+                if (cat === "LOAN" || cat === "SAVINGS") {
+                    Utils.show("reversal-client-search-box");
+                    return;
+                }
+                Utils.hide("reversal-client-search-box");
+                Utils.show("reversal-card");
+                document.getElementById("rev-client-nin").innerText = cat;
+                document.getElementById("rev-balance-label").innerText = "";
+                const map = {
+                    BANKING: { title: "Banking Deposits", list: (branch.bankings || []).filter(x => !x.reversed).map(x => `<option value="${x.id}">${x.date} — ${x.bank}: ${Utils.formatUGX(x.amount)}</option>`) },
+                    EXPENSE: { title: "Expenses", list: (branch.expenses || []).filter(x => !x.reversed).map(x => `<option value="${x.id}">${x.date} — ${x.category}: ${Utils.formatUGX(x.amount)}</option>`) },
+                    MM_WITHDRAWAL: { title: "MM Withdrawals", list: (branch.mmWithdrawals || []).filter(x => !x.reversed).map(x => `<option value="${x.id}">${x.date} — ${x.channel}: ${Utils.formatUGX(x.amount)}</option>`) }
+                };
+                document.getElementById("rev-client-name").innerText = map[cat].title;
+                sel.innerHTML = map[cat].list.join('') || `<option value="">None available</option>`;
+            },
+            searchReversalClients(query) {
+                const div = document.getElementById("reversal-search-results");
+                if (!query) { Utils.hide(div); return; }
+                const q = query.toLowerCase();
+                const matches = State.getActiveBranch().clients.filter(c => c.name.toLowerCase().includes(q) || (c.nin && c.nin.toLowerCase().includes(q)));
+                div.innerHTML = matches.map(c => `<div onclick="LoanOps.selectReversalClient('${c.id}')" class="p-2 hover:bg-slate-100 cursor-pointer text-xs"><strong>${c.name}</strong> (${c.nin})</div>`).join('');
+                Utils.show(div);
+            },
+            searchReversalClientsDebounced: Utils.debounce(q => LoanOps.searchReversalClients(q), 220),
+            selectReversalClient(id) {
+                const cat = document.getElementById("reversal-category").value;
+                const branch = State.getActiveBranch();
+                selectedReversalClient = branch.clients.find(c => c.id === id);
+                Utils.hide("reversal-search-results");
+                if (!selectedReversalClient) return;
+                document.getElementById("rev-client-name").innerText = selectedReversalClient.name;
+                document.getElementById("rev-client-nin").innerText = selectedReversalClient.nin || "";
+                const sel = document.getElementById("rev-transaction-select");
+                if (cat === "LOAN") {
+                    document.getElementById("rev-balance-label").innerText = `Loan Balance: ${Utils.formatUGX(selectedReversalClient.balance || 0)}`;
+                    this._loanTxns = (selectedReversalClient.history || []).filter(h => !h.reversed && (h.type === 'Repayment' || h.type === 'Disbursement'));
+                    sel.innerHTML = this._loanTxns.map((h, i) => `<option value="${i}">${h.date} — ${h.type}: ${Utils.formatUGX(h.amount)}</option>`).join('') || `<option value="">No transactions</option>`;
+                    this.onReversalTxnSelectChange();
+                } else {
+                    const sav = branch.savingsAccounts[selectedReversalClient.nin] || { balance: 0, history: [] };
+                    document.getElementById("rev-balance-label").innerText = `Savings Balance: ${Utils.formatUGX(sav.balance || 0)}`;
+                    this._loanTxns = (sav.history || []).filter(h => !h.reversed);
+                    sel.innerHTML = this._loanTxns.map((h, i) => `<option value="${i}">${h.date} — ${h.type}: ${Utils.formatUGX(h.amount)}</option>`).join('') || `<option value="">No transactions</option>`;
+                }
+                Utils.show("reversal-card");
+            },
+            executeReversal() {
+                if (!['Administrator', 'Manager'].includes(state.currentUser?.role)) { Utils.toast("Admin or Manager only"); return; }
+                const cat = document.getElementById("reversal-category").value;
+                const reason = document.getElementById("rev-reason").value.trim();
+                const selVal = document.getElementById("rev-transaction-select").value;
+                if (selVal === "" || !Validation.isRequired(reason, "Reason")) return;
+                const branch = State.getActiveBranch();
+                const nowTs = Date.now();
+                const nowTime = Utils.timeNow();
+                const today = Utils.today();
+
+                if (cat === "LOAN" && selectedReversalClient) {
+                    const txn = this._loanTxns[parseInt(selVal, 10)];
+                    if (!txn) return;
+                    txn.reversed = true;
+                    if (txn.type === "Disbursement") {
+                        if (!this.isDisbursementReversible(txn, selectedReversalClient)) { Utils.toast("24-hour window expired"); return; }
+                        selectedReversalClient.balance = 0;
+                        selectedReversalClient.arrears = 0;
+                        selectedReversalClient.overdueDays = 0;
+                        CashPosition.add('cash', (txn.principal || 0) - (txn.processingFee || 0));
+                    } else {
+                        selectedReversalClient.balance = (selectedReversalClient.balance || 0) + txn.amount;
+                        State.recalculateClientStatus(selectedReversalClient);
+                        CashPosition.deduct(txn.channel || 'Cash', txn.amount);
+                    }
+                    selectedReversalClient.history.push({ id: Utils.generateId("rev"), type: `${txn.type} Reversal`, amount: txn.amount, date: today, timestamp: nowTs, time: nowTime, reason });
+                    branch.reversals.push({ id: Utils.generateId("revlog"), category: `${txn.type} Reversal`, clientName: selectedReversalClient.name, amount: txn.amount, date: today, timestamp: nowTs, time: nowTime, reason });
+                } else if (cat === "SAVINGS" && selectedReversalClient) {
+                    const sav = branch.savingsAccounts[selectedReversalClient.nin];
+                    const txn = this._loanTxns[parseInt(selVal, 10)];
+                    if (!sav || !txn) return;
+                    txn.reversed = true;
+                    if (txn.type === "DEPOSIT") { sav.balance -= txn.amount; CashPosition.deduct('cash', txn.amount); }
+                    else { sav.balance += txn.amount; CashPosition.add('cash', txn.amount); }
+                    branch.reversals.push({ id: Utils.generateId("revlog"), category: `Savings ${txn.type} Reversal`, clientName: selectedReversalClient.name, amount: txn.amount, date: today, timestamp: nowTs, time: nowTime, reason });
+                } else if (cat === "BANKING") {
+                    const item = branch.bankings.find(x => x.id === selVal);
+                    if (item) { item.reversed = true; CashPosition.add('cash', item.amount); branch.reversals.push({ id: Utils.generateId("revlog"), category: "Banking Reversal", clientName: item.bank, amount: item.amount, date: today, timestamp: nowTs, time: nowTime, reason }); }
+                } else if (cat === "EXPENSE") {
+                    const item = branch.expenses.find(x => x.id === selVal);
+                    if (item) { item.reversed = true; CashPosition.add('cash', item.amount); branch.reversals.push({ id: Utils.generateId("revlog"), category: "Expense Reversal", clientName: item.category, amount: item.amount, date: today, timestamp: nowTs, time: nowTime, reason }); }
+                } else if (cat === "MM_WITHDRAWAL") {
+                    const item = branch.mmWithdrawals.find(x => x.id === selVal);
+                    if (item) { item.reversed = true; CashPosition.deduct('cash', item.amount); CashPosition.add(item.channel.toLowerCase(), item.amount); branch.reversals.push({ id: Utils.generateId("revlog"), category: "MM Withdrawal Reversal", clientName: item.channel, amount: item.amount, date: today, timestamp: nowTs, time: nowTime, reason }); }
+                }
+
+                document.getElementById("rev-reason").value = "";
+                State.save();
+                UI.refreshAll();
+                this.onCategoryChange();
+                Utils.toast("Reversal completed");
+            }
+        };
+
+        const Clients = {
+            renderMasterDirectory() {
+                const branch = State.getActiveBranch();
+                const search = (document.getElementById("master-client-search")?.value || "").toLowerCase();
+                const map = new Map();
+                state.globalClients.forEach(c => map.set(c.nin, c));
+                const list = Array.from(map.values()).filter(c => !search || [c.name, c.nin, c.phone, c.guarantor].some(v => (v || "").toLowerCase().includes(search)));
+                document.getElementById("master-clients-table-body").innerHTML = list.length
+                    ? list.map(c => {
+                        const docsCount = (state.clientDocuments[c.nin] || []).length;
+                        const savBal = branch.savingsAccounts[c.nin]?.balance || 0;
+                        const bCli = branch.clients.find(bc => bc.nin === c.nin);
+                        const offName = branch.officers.find(o => o.id === bCli?.officerId)?.name || "Unassigned";
+                        return `<tr>
+                            <td class="p-3 font-mono font-bold text-purple-800">${c.nin}</td>
+                            <td class="p-3"><strong>${c.name}</strong><br><span class="text-slate-500">${c.phone}</span></td>
+                            <td class="p-3">${c.guarantor}<br><span class="text-slate-400">${c.guarantorPhone}</span></td>
+                            <td class="p-3">${c.category}</td>
+                            <td class="p-3 font-semibold">${offName}</td>
+                            <td class="p-3 font-bold text-emerald-700">${Utils.formatUGX(savBal)}</td>
+                            <td class="p-3"><span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-bold">${docsCount}</span></td>
+                            <td class="p-3 text-right"><button onclick="Clients.openDocumentModal('${c.nin}', '${c.name.replace(/'/g, "\\'")}')" class="bg-purple-700 text-white px-2.5 py-1 rounded text-[11px] font-bold">Docs</button></td>
+                        </tr>`;
+                    }).join('')
+                    : `<tr><td colspan="8" class="p-4 text-center text-slate-400">No clients registered yet</td></tr>`;
+            },
+            renderMasterDirectoryDebounced: Utils.debounce(() => Clients.renderMasterDirectory(), 220),
+            openDocumentModal(nin, name) {
+                activeDocNin = nin;
+                document.getElementById("doc-modal-client-info").innerText = `${name} (${nin})`;
+                this.renderDocumentList();
+                Utils.show("document-modal");
+            },
+            uploadDocument() {
+                const file = document.getElementById("client-file-input").files[0];
+                const label = document.getElementById("client-file-label").value.trim() || "Document";
+                if (!activeDocNin || !file) { Utils.toast("Select a file"); return; }
+                const reader = new FileReader();
+                reader.onload = e => {
+                    state.clientDocuments[activeDocNin] = state.clientDocuments[activeDocNin] || [];
+                    state.clientDocuments[activeDocNin].push({ id: Utils.generateId("doc"), label, fileName: file.name, dataUrl: e.target.result });
+                    State.save();
+                    this.renderDocumentList();
+                    this.renderMasterDirectory();
+                    document.getElementById("client-file-input").value = "";
+                    document.getElementById("client-file-label").value = "";
+                    Utils.toast("Document uploaded");
+                };
+                reader.readAsDataURL(file);
+            },
+            renderDocumentList() {
+                const docs = state.clientDocuments[activeDocNin] || [];
+                document.getElementById("doc-modal-list").innerHTML = docs.map(d => `
+                    <div class="p-2.5 border rounded-lg flex justify-between items-center bg-slate-50">
+                        <div><div class="font-bold">${d.label}</div><div class="text-[10px] text-slate-500">${d.fileName}</div></div>
+                        <a href="${d.dataUrl}" download="${d.fileName}" class="bg-blue-600 text-white px-2.5 py-1 rounded text-[10px] font-bold">Download</a>
+                    </div>`).join('') || `<p class="text-slate-400 text-center py-4">No documents</p>`;
+            }
+        };
+
+        const DailyWorkspace = {
+            setToday() { document.getElementById("daily-workspace-date").value = Utils.today(); this.render(); },
+            render() {
+                const input = document.getElementById("daily-workspace-date");
+                const targetDate = input?.value || Utils.today();
+                if (input && !input.value) input.value = targetDate;
+                const search = (document.getElementById("daily-workspace-search")?.value || "").toLowerCase();
+                const branch = State.getActiveBranch();
+
+                let items = [], totCol = 0, totDisb = 0, totExp = 0, totBank = 0, seq = 0;
+                const tsOf = (obj) => obj.timestamp || Date.parse(`${obj.date}T${obj.time || '00:00:00'}`) || (++seq);
+
+                branch.clients.forEach(c => (c.history || []).forEach(h => {
+                    if (h.date !== targetDate) return;
+                    if (h.type === 'Repayment') {
+                        if (!h.reversed) totCol += h.amount || 0;
+                        items.push({ ts: tsOf(h), time: h.time || '-', type: 'Repayment' + (h.reversed ? ' [REVERSED]' : ''), source: c.name, desc: 'Loan Repayment', detail: h.channel || 'Cash', amount: h.amount || 0, isRev: !!h.reversed });
+                    } else if (h.type === 'Disbursement') {
+                        const net = (h.principal || c.principal || 0) - (h.processingFee ?? c.processingFee ?? 0);
+                        if (!h.reversed) totDisb += net;
+                        items.push({ ts: tsOf(h), time: h.time || '-', type: 'Disbursement' + (h.reversed ? ' [REVERSED]' : ''), source: c.name, desc: `Fee: ${Utils.formatUGX(h.processingFee || 0)}`, detail: 'Net Out', amount: net, isRev: !!h.reversed });
+                    } else if (h.type.includes('Reversal')) {
+                        items.push({ ts: tsOf(h), time: h.time || '-', type: h.type, source: c.name, desc: `Reason: ${h.reason || '-'}`, detail: 'Reversal', amount: h.amount || 0, isEntryRev: true });
+                    }
+                }));
+
+                Object.entries(branch.savingsAccounts || {}).forEach(([nin, sav]) => {
+                    const name = branch.clients.find(c => c.nin === nin)?.name || nin;
+                    (sav.history || []).forEach(sh => {
+                        if (sh.date === targetDate) items.push({ ts: tsOf(sh), time: sh.time || '-', type: `Savings ${sh.type}`, source: name, desc: 'Client Savings', detail: 'Cash', amount: sh.amount || 0 });
+                    });
+                });
+
+                (branch.expenses || []).forEach(e => {
+                    if (e.date !== targetDate) return;
+                    if (!e.reversed) totExp += e.amount || 0;
+                    items.push({ ts: tsOf(e), time: e.time || '-', type: 'Expense' + (e.reversed ? ' [REVERSED]' : ''), source: e.category, desc: e.narration || '-', detail: 'Cash', amount: e.amount || 0, isRev: !!e.reversed });
+                });
+
+                (branch.bankings || []).forEach(b => {
+                    if (b.date !== targetDate) return;
+                    if (!b.reversed) totBank += b.amount || 0;
+                    items.push({ ts: tsOf(b), time: b.time || '-', type: 'Banking' + (b.reversed ? ' [REVERSED]' : ''), source: b.bank, desc: `Ref: ${b.ref || '-'}`, detail: 'Deposit', amount: b.amount || 0, isRev: !!b.reversed });
+                });
+
+                (branch.capitalizations || []).forEach(cap => {
+                    if (cap.date === targetDate) items.push({ ts: tsOf(cap), time: cap.time || '-', type: 'Capital', source: cap.submittedBy || 'Admin', desc: cap.narration || '-', detail: 'Cash', amount: cap.amount || 0 });
+                });
+
+                (branch.mmWithdrawals || []).forEach(w => {
+                    if (w.date === targetDate) items.push({ ts: tsOf(w), time: w.time || '-', type: 'MM Withdrawal', source: w.channel, desc: 'MM → Cash', detail: 'Transfer', amount: w.amount || 0, isRev: !!w.reversed });
+                });
+
+                (branch.reversals || []).forEach(r => {
+                    if (r.date === targetDate && !r.category.startsWith('Loan ')) {
+                        items.push({ ts: tsOf(r), time: r.time || '-', type: r.category, source: r.clientName || '-', desc: `Reason: ${r.reason || '-'}`, detail: 'Reversal', amount: r.amount || 0, isEntryRev: true });
+                    }
+                });
+
+                items.sort((a, b) => a.ts - b.ts);
+                document.getElementById("dw-total-collections").innerText = Utils.formatUGX(totCol);
+                document.getElementById("dw-total-disbursements").innerText = Utils.formatUGX(totDisb);
+                document.getElementById("dw-total-expenses").innerText = Utils.formatUGX(totExp);
+                document.getElementById("dw-total-bankings").innerText = Utils.formatUGX(totBank);
+
+                const filtered = items.filter(a => !search || [a.source, a.type, a.desc].some(v => v.toLowerCase().includes(search)));
+                document.getElementById("daily-workspace-table-body").innerHTML = filtered.length
+                    ? filtered.map((a, idx) => `
+                        <tr class="${a.isEntryRev ? 'bg-rose-50/70' : (a.isRev ? 'opacity-60 line-through' : 'hover:bg-slate-50')}">
+                            <td class="p-3 font-mono text-[11px]">#${idx + 1} ${a.time}</td>
+                            <td class="p-3 font-bold">${a.type}</td>
+                            <td class="p-3 font-semibold">${a.source}</td>
+                            <td class="p-3 text-slate-600">${a.desc}</td>
+                            <td class="p-3 text-slate-500">${a.detail}</td>
+                            <td class="p-3 text-right font-mono font-bold">${Utils.formatUGX(a.amount)}</td>
+                        </tr>`).join('')
+                    : `<tr><td colspan="6" class="p-6 text-center text-slate-400">No activities on ${targetDate}</td></tr>`;
+            },
+            renderDebounced: Utils.debounce(() => DailyWorkspace.render(), 220)
+        };
+
+        const Staff = {
+            populateDropdowns() {
+                const branch = State.getActiveBranch();
+                const opts = branch.officers.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+                const disbSel = document.getElementById("disburse-officer-select");
+                if (disbSel) disbSel.innerHTML = `<option value="">-- Select Staff --</option>` + opts;
+                const agingSel = document.getElementById("aging-officer-filter");
+                if (agingSel) {
+                    const prev = agingSel.value;
+                    agingSel.innerHTML = `<option value="ALL">-- ALL FIELD OFFICERS --</option>` + opts;
+                    agingSel.value = prev && (prev === "ALL" || branch.officers.some(o => o.id === prev)) ? prev : "ALL";
+                }
+            },
+            registerOfficer() {
+                const name = document.getElementById("officer-add-name").value.trim().toUpperCase();
+                const phone = RegionManager.normalizePhone(document.getElementById("officer-add-phone").value);
+                if (!Validation.isRequired(name, "Staff Name")) return;
+                State.getActiveBranch().officers.push({ id: Utils.generateId("off"), name, phone });
+                document.getElementById("officer-add-name").value = "";
+                document.getElementById("officer-add-phone").value = "";
+                State.save();
+                this.populateDropdowns();
+                this.renderHub();
+                Utils.toast("Staff added");
+            },
+            renderHub() {
+                const branch = State.getActiveBranch();
+                const today = Utils.today();
+                document.getElementById("officers-container").innerHTML = branch.officers.length
+                    ? branch.officers.map(o => {
+                        const loans = branch.clients.filter(c => c.officerId === o.id);
+                        const activeCount = loans.filter(c => (c.balance || 0) > 0).length;
+                        const bal = loans.reduce((s, c) => s + (c.balance || 0), 0);
+                        const todayCol = loans.reduce((s, c) => s + (c.history || []).filter(h => h.type === 'Repayment' && !h.reversed && h.date === today).reduce((a, h) => a + (h.amount || 0), 0), 0);
+                        return `<div class="bg-white p-4 border rounded-xl space-y-2 shadow-sm text-xs">
+                            <div class="flex justify-between items-center border-b pb-2"><span class="font-bold text-sm">${o.name}</span><span class="bg-slate-100 px-2 py-0.5 rounded font-mono">${o.phone || 'N/A'}</span></div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>Active Loans: <strong>${activeCount}</strong></div>
+                                <div>Today: <strong class="text-emerald-700">${Utils.formatUGX(todayCol)}</strong></div>
+                                <div class="col-span-2">Portfolio: <strong class="text-blue-700">${Utils.formatUGX(bal)}</strong></div>
+                            </div>
+                        </div>`;
+                    }).join('')
+                    : `<p class="text-xs text-slate-400 col-span-full">No staff registered yet</p>`;
+            }
+        };
+
+        const Banking = {
+            recordDeposit() {
+                const bank = document.getElementById("bank-name").value.trim();
+                const accNo = document.getElementById("bank-acc-no").value.trim();
+                const amt = parseFloat(document.getElementById("bank-amount").value);
+                const ref = document.getElementById("bank-ref").value.trim();
+                if (!Validation.isRequired(bank, "Bank") || !Validation.isPositiveAmount(amt)) return;
+                State.getActiveBranch().bankings.push({ id: Utils.generateId("bnk"), date: Utils.today(), timestamp: Date.now(), time: Utils.timeNow(), bank, accNo, amount: amt, ref });
+                CashPosition.deduct('cash', amt);
+                document.getElementById("bank-amount").value = "";
+                document.getElementById("bank-ref").value = "";
+                State.save();
+                this.renderHistory();
+                DailyWorkspace.render();
+                Utils.toast("Banking recorded");
+            },
+            renderHistory() {
+                const list = State.getActiveBranch().bankings || [];
+                const tot = list.filter(b => !b.reversed).reduce((s, b) => s + (b.amount || 0), 0);
+                document.getElementById("total-banked-display").innerText = Utils.formatUGX(tot);
+                document.getElementById("bankings-history-body").innerHTML = list.map(b => `
+                    <tr class="${b.reversed ? 'opacity-50 line-through' : ''}">
+                        <td class="p-3">${b.date}</td><td class="p-3 font-bold">${b.bank}</td><td class="p-3">${b.ref || '-'}</td><td class="p-3 text-right font-mono">${Utils.formatUGX(b.amount)}</td>
+                    </tr>`).join('') || `<tr><td colspan="4" class="p-4 text-center text-slate-400">No deposits</td></tr>`;
+            }
+        };
+
+        const Expenses = {
+            record() {
+                const category = document.getElementById("exp-category").value;
+                const amt = parseFloat(document.getElementById("exp-amount").value);
+                const narration = document.getElementById("exp-narration").value.trim();
+                if (!Validation.isPositiveAmount(amt)) return;
+                State.getActiveBranch().expenses.push({ id: Utils.generateId("exp"), date: Utils.today(), timestamp: Date.now(), time: Utils.timeNow(), category, amount: amt, narration });
+                CashPosition.deduct('cash', amt);
+                document.getElementById("exp-amount").value = "";
+                document.getElementById("exp-narration").value = "";
+                State.save();
+                this.renderHistory();
+                DailyWorkspace.render();
+                Utils.toast("Expense recorded");
+            },
+            renderHistory() {
+                const list = State.getActiveBranch().expenses || [];
+                const tot = list.filter(e => !e.reversed).reduce((s, e) => s + (e.amount || 0), 0);
+                document.getElementById("total-expenses-display").innerText = Utils.formatUGX(tot);
+                document.getElementById("expenses-history-body").innerHTML = list.map(e => `
+                    <tr class="${e.reversed ? 'opacity-50 line-through' : ''}">
+                        <td class="p-3">${e.date}</td><td class="p-3 font-bold">${e.category}</td><td class="p-3">${e.narration || '-'}</td><td class="p-3 text-right font-mono">${Utils.formatUGX(e.amount)}</td>
+                    </tr>`).join('') || `<tr><td colspan="4" class="p-4 text-center text-slate-400">No expenses</td></tr>`;
+            }
+        };
+
+        const Capital = {
+            submit() {
+                if (state.currentUser?.role !== 'Administrator') { Utils.toast("Administrator only"); return; }
+                const amt = parseFloat(document.getElementById("cap-amount").value);
+                const narration = document.getElementById("cap-narration").value.trim();
+                if (!Validation.isPositiveAmount(amt)) return;
+                State.getActiveBranch().capitalizations.push({ id: Utils.generateId("cap"), date: Utils.today(), timestamp: Date.now(), time: Utils.timeNow(), amount: amt, narration, submittedBy: state.currentUser.username });
+                CashPosition.add('cash', amt);
+                document.getElementById("cap-amount").value = "";
+                document.getElementById("cap-narration").value = "";
+                State.save();
+                this.renderQueue();
+                DailyWorkspace.render();
+                Utils.toast("Capital added");
+            },
+            renderQueue() {
+                const list = State.getActiveBranch().capitalizations || [];
+                document.getElementById("capital-approval-list").innerHTML = list.map(c => `
+                    <div class="p-2.5 bg-white border rounded flex justify-between items-center">
+                        <span><strong>${Utils.formatUGX(c.amount)}</strong> — ${c.narration || 'Capital'} (${c.date})</span>
+                        <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold text-[10px]">Approved</span>
+                    </div>`).join('') || `<p class="text-slate-400">No capital entries</p>`;
+            }
+        };
+
+        const Reports = {
+            getMetrics() {
+                const branch = State.getActiveBranch();
+                const today = Utils.today();
+                let collectionsToday = 0, disbursementsNetToday = 0, processingFeesToday = 0, totalPortfolioBalance = 0, totalArrears = 0;
+                branch.clients.forEach(c => {
+                    totalPortfolioBalance += c.balance || 0;
+                    totalArrears += c.arrears || 0;
+                    (c.history || []).forEach(h => {
+                        if (h.date !== today || h.reversed) return;
+                        if (h.type === 'Repayment') collectionsToday += h.amount || 0;
+                        if (h.type === 'Disbursement') {
+                            const p = h.principal || c.principal || 0;
+                            const fee = h.processingFee ?? c.processingFee ?? 0;
+                            disbursementsNetToday += p - fee;
+                            processingFeesToday += fee;
+                        }
+                    });
+                });
+                const expensesToday = (branch.expenses || []).filter(e => e.date === today && !e.reversed).reduce((s, e) => s + (e.amount || 0), 0);
+                const bankingsToday = (branch.bankings || []).filter(b => b.date === today && !b.reversed).reduce((s, b) => s + (b.amount || 0), 0);
+                return { collectionsToday, disbursementsNetToday, processingFeesToday, expensesToday, bankingsToday, totalPortfolioBalance, totalArrears };
+            },
+            updateDashboard() {
+                const m = this.getMetrics();
+                const totCash = (state.cashPosition.cash || 0) + (state.cashPosition.mtn || 0) + (state.cashPosition.airtel || 0);
+                const cards = [
+                    ["Collections Today", Utils.formatUGX(m.collectionsToday), "text-emerald-400"],
+                    ["Net Disbursed Today", Utils.formatUGX(m.disbursementsNetToday), "text-indigo-400"],
+                    ["Processing Fees", Utils.formatUGX(m.processingFeesToday), "text-amber-400"],
+                    ["Expenses Today", Utils.formatUGX(m.expensesToday), "text-rose-400"],
+                    ["Bankings Today", Utils.formatUGX(m.bankingsToday), "text-blue-400"],
+                    ["Total Cash Available", Utils.formatUGX(totCash), "text-cyan-300"],
+                    ["Active Portfolio", Utils.formatUGX(m.totalPortfolioBalance), "text-white"],
+                    ["Total Arrears", Utils.formatUGX(m.totalArrears), "text-red-400"]
+                ];
+                document.getElementById("full-report-grid").innerHTML = cards.map(([label, val, color]) => `
+                    <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-700">
+                        <span class="block text-slate-400 text-[10px]">${label}</span>
+                        <span class="font-bold text-sm ${color}">${val}</span>
+                    </div>`).join('');
+            },
+            copySummaryText() {
+                const m = this.getMetrics();
+                const header = state.company.name || "DAILY CLOSING";
+                const txt = `${header} (${Utils.today()})\nCollections: ${Utils.formatUGX(m.collectionsToday)}\nNet Disbursed: ${Utils.formatUGX(m.disbursementsNetToday)}\nExpenses: ${Utils.formatUGX(m.expensesToday)}\nBankings: ${Utils.formatUGX(m.bankingsToday)}\nPortfolio: ${Utils.formatUGX(m.totalPortfolioBalance)}\nArrears: ${Utils.formatUGX(m.totalArrears)}`;
+                navigator.clipboard?.writeText(txt);
+                Utils.toast("Summary copied");
+            }
+        };
+
+        const Aging = {
+            getGroupedData() {
+                const branch = State.getActiveBranch();
+                const filterOff = document.getElementById("aging-officer-filter")?.value || "ALL";
+                const activeLoans = branch.clients.filter(c => (c.balance || 0) > 0 && (filterOff === "ALL" || c.officerId === filterOff));
+                const officerIds = filterOff === "ALL" ? [...new Set([...branch.officers.map(o => o.id), ...activeLoans.map(c => c.officerId)])] : [filterOff];
+
+                const sections = [];
+                officerIds.forEach(offId => {
+                    const officerName = branch.officers.find(o => o.id === offId)?.name || "UNASSIGNED";
+                    const loans = activeLoans.filter(c => c.officerId === offId).sort((a, b) => (a.overdueDays || 0) - (b.overdueDays || 0));
+                    if (!loans.length && filterOff === "ALL" && branch.officers.length > 1) return;
+
+                    const buckets = [
+                        { key: "1-30", sectionHeader: "ACTIVE LOANS", bucketLabel: "1-30 PERFORMING PORTFOLIO", loans: loans.filter(c => (c.overdueDays || 0) <= 30) },
+                        { key: "31-60", sectionHeader: "31 - 60 DAYS ARREARS", bucketLabel: "31-60 WATCH PORTFOLIO", loans: loans.filter(c => (c.overdueDays || 0) >= 31 && (c.overdueDays || 0) <= 60) },
+                        { key: "61-90", sectionHeader: "61 - 90 DAYS ARREARS", bucketLabel: "61-90 DOUBTFUL PORTFOLIO", loans: loans.filter(c => (c.overdueDays || 0) >= 61 && (c.overdueDays || 0) <= 90) },
+                        { key: "90+", sectionHeader: "90+ DAYS NON-PERFORMING", bucketLabel: "90+ DAYS LOSS PORTFOLIO", loans: loans.filter(c => (c.overdueDays || 0) > 90) }
+                    ].filter(b => b.loans.length > 0 || b.key === "1-30");
+
+                    const officerTotals = { principal: 0, balance: 0, arrears: 0 };
+                    buckets.forEach(b => {
+                        b.totals = {
+                            principal: b.loans.reduce((s, c) => s + (Number(c.principal) || 0), 0),
+                            balance: b.loans.reduce((s, c) => s + (Number(c.balance) || 0), 0),
+                            arrears: b.loans.reduce((s, c) => s + (Number(c.arrears) || 0), 0)
+                        };
+                        officerTotals.principal += b.totals.principal;
+                        officerTotals.balance += b.totals.balance;
+                        officerTotals.arrears += b.totals.arrears;
+                    });
+
+                    sections.push({ officerId: offId, officerName, buckets, officerTotals });
+                });
+
+                return { activeLoans, sections };
+            },
+            buildStatementHTML(section, asAtDateStr) {
+                const companyTitle = `${(state.company.name || "LOAN AGING STATEMENT").toUpperCase()} ${state.company.location || ""}`.trim();
+                const currLabel = RegionManager.getCurrency() === "UGX" ? "CURRENCY UGANDA SHILLINGS" : `CURRENCY ${RegionManager.getCurrency()}`;
+                const preparedBy = (state.currentUser?.name || state.currentUser?.username || "ACCOUNTANT").toUpperCase();
+                const logoHtml = state.company.logo
+                    ? `<img src="${state.company.logo}" alt="Logo" class="h-14 w-14 object-contain mx-auto mb-1">`
+                    : '';
+
+                let bodyRows = "";
+                section.buckets.forEach(b => {
+                    bodyRows += `<tr class="aging-subhead"><td colspan="12" class="uppercase">${b.sectionHeader}</td></tr>`;
+                    bodyRows += `<tr class="aging-subhead"><td colspan="12" class="uppercase">${b.bucketLabel}</td></tr>`;
+                    if (!b.loans.length) {
+                        bodyRows += `<tr><td colspan="12" class="text-center text-slate-400 py-2">No accounts in this bucket</td></tr>`;
+                    } else {
+                        b.loans.forEach((c, i) => {
+                            bodyRows += `<tr>
+                                <td class="text-center font-semibold">${i + 1}</td>
+                                <td class="font-semibold uppercase">${c.name}</td>
+                                <td class="font-mono">${c.phone || '-'}</td>
+                                <td class="uppercase">${c.guarantor || '-'}</td>
+                                <td class="font-mono">${c.guarantorPhone || '-'}</td>
+                                <td class="font-mono whitespace-nowrap">${Utils.formatDateDMY(c.dateDisbursed)}</td>
+                                <td class="font-mono whitespace-nowrap">${Utils.formatDateDMY(c.dueDate || c.dateDisbursed)}</td>
+                                <td class="text-right font-mono">${Utils.formatNumber(c.principal)}</td>
+                                <td class="text-right font-mono">${Utils.formatNumber(c.balance)}</td>
+                                <td class="text-right font-mono ${(c.arrears || 0) > 0 ? 'text-red-700 font-bold' : ''}">${Utils.formatNumber(c.arrears || 0)}</td>
+                                <td class="text-center font-mono font-bold">${c.overdueDays || 0}</td>
+                                <td class="font-mono whitespace-nowrap">${Utils.formatDateDMY(c.deadlineDate)}</td>
+                            </tr>`;
+                        });
+                    }
+                    bodyRows += `<tr class="aging-total-row">
+                        <td colspan="7" class="uppercase">${b.bucketLabel}</td>
+                        <td class="text-right font-mono">${Utils.formatNumber(b.totals.principal)}</td>
+                        <td class="text-right font-mono">${Utils.formatNumber(b.totals.balance)}</td>
+                        <td class="text-right font-mono">${Utils.formatNumber(b.totals.arrears)}</td>
+                        <td colspan="2"></td>
+                    </tr>`;
+                });
+
+                bodyRows += `<tr class="aging-total-row">
+                    <td colspan="7" class="uppercase">TOTAL ACTIVE LOANS</td>
+                    <td class="text-right font-mono">${Utils.formatNumber(section.officerTotals.principal)}</td>
+                    <td class="text-right font-mono">${Utils.formatNumber(section.officerTotals.balance)}</td>
+                    <td class="text-right font-mono">${Utils.formatNumber(section.officerTotals.arrears)}</td>
+                    <td colspan="2"></td>
+                </tr>`;
+                bodyRows += `<tr class="aging-total-row" style="background:#e2e8f0;">
+                    <td colspan="7" class="uppercase font-black">OVERALL TOTAL</td>
+                    <td class="text-right font-mono font-black">${Utils.formatNumber(section.officerTotals.principal)}</td>
+                    <td class="text-right font-mono font-black">${Utils.formatNumber(section.officerTotals.balance)}</td>
+                    <td class="text-right font-mono font-black">${Utils.formatNumber(section.officerTotals.arrears)}</td>
+                    <td colspan="2"></td>
+                </tr>`;
+
+                return `
+                    <div class="bg-white border border-slate-400 p-4 md:p-6 rounded-xl shadow-sm space-y-3 overflow-x-auto">
+                        <div class="text-center space-y-0.5 text-slate-900">
+                            ${logoHtml}
+                            <div class="font-black text-sm md:text-base uppercase">${companyTitle}</div>
+                            ${state.company.about ? `<div class="text-xs font-semibold">${state.company.about}</div>` : ''}
+                            ${state.company.contact ? `<div class="text-xs font-semibold">${state.company.contact}</div>` : ''}
+                            <div class="font-black text-xs md:text-sm uppercase pt-1 underline">${section.officerName.toUpperCase()}'S LOAN AGING ANALYSIS STATEMENT</div>
+                            <div class="font-bold text-xs uppercase">AS AT ${Utils.formatDateDMY(asAtDateStr)}</div>
+                            <div class="font-bold text-xs uppercase">${currLabel}</div>
+                        </div>
+                        <table class="aging-sheet-table min-w-[980px]">
+                            <thead>
+                                <tr>
+                                    <th class="text-center w-9">S/N</th>
+                                    <th>Customer Name</th>
+                                    <th>Customer Contact</th>
+                                    <th>Guarantor Name</th>
+                                    <th>Guarantor Contact</th>
+                                    <th>Disburse Date</th>
+                                    <th>Due Date</th>
+                                    <th class="text-right">Loan Disbursed</th>
+                                    <th class="text-right">Outstanding Total Amount</th>
+                                    <th class="text-right">Total Amount In Arrears</th>
+                                    <th class="text-center">Days</th>
+                                    <th>Deadline</th>
+                                </tr>
+                            </thead>
+                            <tbody>${bodyRows}</tbody>
+                        </table>
+                        <div class="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs font-bold text-slate-900">
+                            <div class="space-y-2">
+                                <div>PREPARED BY: <span class="underline">${preparedBy}</span></div>
+                                <div>SIGNATURE: ____________________________</div>
+                            </div>
+                            <div class="space-y-2 sm:text-right">
+                                <div>APPROVED BY: ......................................................</div>
+                                <div>SIGNATURE: ____________________________</div>
+                            </div>
+                        </div>
+                    </div>`;
+            },
+            render() {
+                const asAtInput = document.getElementById("aging-as-at-date");
+                if (asAtInput && !asAtInput.value) asAtInput.value = Utils.today();
+                const asAtDateStr = asAtInput?.value || Utils.today();
+                const { activeLoans, sections } = this.getGroupedData();
+                const totP = activeLoans.reduce((s, c) => s + (Number(c.principal) || 0), 0);
+                const totB = activeLoans.reduce((s, c) => s + (Number(c.balance) || 0), 0);
+                const totA = activeLoans.reduce((s, c) => s + (Number(c.arrears) || 0), 0);
+
+                document.getElementById("par-metrics-summary-box").innerHTML = `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                        <div class="bg-white p-3 rounded-xl border shadow-sm"><span class="text-slate-500 block text-[10px]">Active Accounts</span><span class="font-black text-sm">${activeLoans.length} Clients</span></div>
+                        <div class="bg-white p-3 rounded-xl border shadow-sm"><span class="text-slate-500 block text-[10px]">Loan Disbursed</span><span class="font-bold text-sm">${Utils.formatUGX(totP)}</span></div>
+                        <div class="bg-white p-3 rounded-xl border shadow-sm"><span class="text-slate-500 block text-[10px]">Outstanding Total</span><span class="font-bold text-sm text-blue-700">${Utils.formatUGX(totB)}</span></div>
+                        <div class="bg-white p-3 rounded-xl border shadow-sm"><span class="text-slate-500 block text-[10px]">Total Arrears</span><span class="font-bold text-sm text-red-600">${Utils.formatUGX(totA)}</span></div>
+                    </div>`;
+
+                document.getElementById("officer-aging-sections").innerHTML = sections.length
+                    ? sections.map(sec => this.buildStatementHTML(sec, asAtDateStr)).join('')
+                    : `<div class="bg-white p-6 rounded-xl border text-center text-slate-400 text-xs">No active loans found</div>`;
+            },
+            exportCSV() {
+                const asAtDateStr = document.getElementById("aging-as-at-date")?.value || Utils.today();
+                const { sections } = this.getGroupedData();
+                if (!sections.length) { Utils.toast("No aging data to export"); return; }
+                const lines = [];
+                sections.forEach(sec => {
+                    lines.push(`"${sec.officerName.toUpperCase()}'S LOAN AGING ANALYSIS STATEMENT AS AT ${Utils.formatDateDMY(asAtDateStr)}"`);
+                    lines.push(`"S/N","Customer Name","Customer Contact","Guarantor Name","Guarantor Contact","Disburse Date","Due Date","Loan Disbursed","Outstanding Total Amount","Total Amount In Arrears","Days","Deadline"`);
+                    sec.buckets.forEach(b => {
+                        lines.push(`"${b.bucketLabel}"`);
+                        b.loans.forEach((c, i) => lines.push([i + 1, `"${c.name}"`, `"${c.phone}"`, `"${c.guarantor}"`, `"${c.guarantorPhone}"`, `"${Utils.formatDateDMY(c.dateDisbursed)}"`, `"${Utils.formatDateDMY(c.dueDate)}"`, c.principal, c.balance, c.arrears || 0, c.overdueDays || 0, `"${Utils.formatDateDMY(c.deadlineDate)}"`].join(',')));
+                        lines.push(`"","${b.bucketLabel}","","","","","",${b.totals.principal},${b.totals.balance},${b.totals.arrears},"",""`);
+                    });
+                    lines.push(`"","OVERALL TOTAL","","","","","",${sec.officerTotals.principal},${sec.officerTotals.balance},${sec.officerTotals.arrears},"",""\n`);
+                });
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+                a.download = `Loan_Aging_${asAtDateStr}.csv`;
+                a.click();
+                Utils.toast("CSV exported");
+            },
+            async exportPDF() {
+                const asAtDateStr = document.getElementById("aging-as-at-date")?.value || Utils.today();
+                const { sections } = this.getGroupedData();
+                if (!sections.length) { Utils.toast("No aging data to export"); return; }
+                const sec = sections[0];
+                const headers = ["S/N", "Customer Name", "Customer Contact", "Guarantor Name", "Guarantor Contact", "Disburse Date", "Due Date", "Loan Disbursed", "Outstanding Total", "Amount In Arrears", "Days", "Deadline"];
+                const rows = [];
+                sec.buckets.forEach(b => {
+                    rows.push([{ content: b.bucketLabel, colSpan: 12, styles: { fontStyle: 'bold', fillColor: [248, 250, 252] } }]);
+                    b.loans.forEach((c, i) => rows.push([i + 1, c.name, c.phone, c.guarantor, c.guarantorPhone, Utils.formatDateDMY(c.dateDisbursed), Utils.formatDateDMY(c.dueDate), Utils.formatNumber(c.principal), Utils.formatNumber(c.balance), Utils.formatNumber(c.arrears || 0), c.overdueDays || 0, Utils.formatDateDMY(c.deadlineDate)]));
+                    rows.push([{ content: b.bucketLabel, colSpan: 7, styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } }, { content: Utils.formatNumber(b.totals.principal), styles: { fontStyle: 'bold', halign: 'right' } }, { content: Utils.formatNumber(b.totals.balance), styles: { fontStyle: 'bold', halign: 'right' } }, { content: Utils.formatNumber(b.totals.arrears), styles: { fontStyle: 'bold', halign: 'right' } }, "", ""]);
+                });
+                rows.push([{ content: "OVERALL TOTAL", colSpan: 7, styles: { fontStyle: 'bold', fillColor: [226, 232, 240] } }, { content: Utils.formatNumber(sec.officerTotals.principal), styles: { fontStyle: 'bold', halign: 'right' } }, { content: Utils.formatNumber(sec.officerTotals.balance), styles: { fontStyle: 'bold', halign: 'right' } }, { content: Utils.formatNumber(sec.officerTotals.arrears), styles: { fontStyle: 'bold', halign: 'right' } }, "", ""]);
+                const doc = await PdfEngine.generatePDF(`${sec.officerName.toUpperCase()}'S LOAN AGING ANALYSIS STATEMENT`, headers, rows, [`AS AT ${Utils.formatDateDMY(asAtDateStr)}`], "landscape");
+                doc.save(`Loan_Aging_${asAtDateStr}.pdf`);
+                Utils.toast("PDF exported");
+            },
+            printAgingList() {
+                const area = document.getElementById("printable-area");
+                area.innerHTML = document.getElementById("officer-aging-sections").innerHTML;
+                Utils.show(area);
+                window.print();
+                Utils.hide(area);
+            }
+        };
+
+        const Defaulters = {
+            render() {
+                const list = State.getActiveBranch().clients.filter(c => (c.balance || 0) > 0 && (c.overdueDays || 0) >= 90);
+                document.getElementById("demand-list-container").innerHTML = list.map(c => `
+                    <div class="bg-red-50 border border-red-200 p-4 rounded-xl text-xs space-y-1">
+                        <div class="font-bold text-red-900 text-sm">${c.name} (${c.overdueDays} Days)</div>
+                        <div>Phone: <strong>${c.phone}</strong> | Guarantor: <strong>${c.guarantor} (${c.guarantorPhone})</strong></div>
+                        <div>Balance: <strong class="text-red-700">${Utils.formatUGX(c.balance)}</strong></div>
+                    </div>`).join('') || `<p class="text-xs text-slate-400">No 90+ day defaulters</p>`;
+            }
+        };
+
+        const SMS = {
+            populateQuickClients() {
+                const sel = document.getElementById("sms-quick-client-select");
+                if (sel) sel.innerHTML = State.getActiveBranch().clients.map(c => `<option value="${c.id}">${c.name} (${c.phone})</option>`).join('');
+            },
+            toggleTargetDropdown(val) {
+                if (val === 'SINGLE') Utils.show("sms-single-client-container"); else Utils.hide("sms-single-client-container");
+            },
+            dispatch(phone, message, trigger = 'Manual') {
+                if (!phone) return;
+                state.smsLogs.unshift({ id: Utils.generateId("sms"), time: Utils.now(), phone, trigger, message });
+                if (state.smsLogs.length > 200) state.smsLogs.length = 200;
+                State.save();
+                this.renderLogs();
+            },
+            dispatchBroadcast() {
+                const target = document.getElementById("sms-broadcast-target").value;
+                const rawMsg = document.getElementById("sms-quick-message").value.trim();
+                if (!Validation.isRequired(rawMsg, "Message")) return;
+                const clients = State.getActiveBranch().clients;
+                let recipients = clients;
+                if (target === 'SINGLE') recipients = clients.filter(c => c.id === document.getElementById("sms-quick-client-select").value);
+                else if (target === 'DEFAULTERS') recipients = clients.filter(c => (c.balance || 0) > 0 && (c.overdueDays || 0) >= 90);
+                else if (target === 'ACTIVE') recipients = clients.filter(c => (c.balance || 0) > 0);
+                recipients.forEach(c => this.dispatch(c.phone, rawMsg.replace(/{name}/g, c.name).replace(/{balance}/g, Utils.formatUGX(c.balance || 0)).replace(/{nin}/g, c.nin || ''), target));
+                document.getElementById("sms-quick-message").value = "";
+                Utils.toast(`Queued ${recipients.length} SMS`);
+            },
+            renderLogs() {
+                document.getElementById("sms-logs-table-body").innerHTML = (state.smsLogs || []).map(l => `
+                    <tr>
+                        <td class="p-3 font-mono text-[10px]">${l.time}</td>
+                        <td class="p-3 font-bold">${l.phone}</td>
+                        <td class="p-3">${l.trigger}</td>
+                        <td class="p-3 text-slate-600">${l.message}</td>
+                        <td class="p-3 text-right"><a href="sms:${l.phone}?body=${encodeURIComponent(l.message)}" class="text-sky-600 font-bold underline">SIM</a></td>
+                    </tr>`).join('') || `<tr><td colspan="5" class="p-4 text-center text-slate-400">No SMS logs</td></tr>`;
+            },
+            clearLogs() { state.smsLogs = []; State.save(); this.renderLogs(); }
+        };
+
+        const ThemeCustomizer = {
+            applyTheme(theme) {
+                document.body.className = document.body.className.replace(/theme-\w+/g, '').trim() + ` theme-${theme}`;
+                localStorage.setItem("ledger_theme", theme);
+            },
+            applyFont(font) {
+                document.body.className = document.body.className.replace(/font-\w+/g, '').trim() + ` font-${font}`;
+                localStorage.setItem("ledger_font", font);
+            },
+            init() {
+                const t = localStorage.getItem("ledger_theme") || "teal";
+                const f = localStorage.getItem("ledger_font") || "sans";
+                this.applyTheme(t);
+                this.applyFont(f);
+                const tSel = document.getElementById("theme-color-select");
+                const fSel = document.getElementById("theme-font-select");
+                if (tSel) tSel.value = t;
+                if (fSel) fSel.value = f;
+            }
+        };
+
+        const Printer = {
+            onTogglePrintReceipt(val) { state.settings.printReceiptEnabled = val; State.save(); },
+            async connectXPrinter() {
+                if (!navigator.bluetooth) { Utils.toast("Bluetooth unavailable; using print dialog"); return; }
+                try {
+                    const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb'] });
+                    const server = await device.gatt.connect();
+                    const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
+                    xPrinterCharacteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
+                    document.getElementById("xprinter-status-text").innerText = "Printer Ready";
+                    document.getElementById("xprinter-mini-dot").className = "w-2 h-2 rounded-full bg-emerald-500 inline-block";
+                    Utils.toast("X-Printer connected");
+                } catch (_) { Utils.toast("Printer connection cancelled"); }
+            },
+            async printToXPrinter(text, force = false) {
+                if (!force && !(document.getElementById("toggle-print-receipt")?.checked ?? state.settings?.printReceiptEnabled ?? true)) return;
+                if (xPrinterCharacteristic) {
+                    try {
+                        const payload = new TextEncoder().encode(text + "\n\n\n");
+                        await xPrinterCharacteristic.writeValue(payload);
+                        Utils.toast("Sent to X-Printer");
+                        return;
+                    } catch (_) { xPrinterCharacteristic = null; }
+                }
+                const area = document.getElementById("printable-area");
+                area.innerHTML = `<pre style="font-family:monospace;font-size:12px;white-space:pre-wrap;max-width:300px;margin:0 auto;">${text}</pre>`;
+                Utils.show(area);
+                window.print();
+                Utils.hide(area);
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            ThemeCustomizer.init();
+            await State.load();
+            document.getElementById("manual-receipt-date").value = Utils.today();
+            document.getElementById("aging-as-at-date").value = Utils.today();
+            UI.refreshAll();
+        });
+    </script>
+</body>
+</html>

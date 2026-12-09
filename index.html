@@ -6,6 +6,29 @@
     <meta name="theme-color" content="#0f172a"/>
     <meta name="description" content="PMMS Enterprise Microfinance Manager"/>
     <title>PMMS - Microfinance Management System</title>
+            <!-- LOGIN FORM -->
+            <form id="auth-form-login" onsubmit="event.preventDefault(); Auth.handleLogin();" class="space-y-3 text-left">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Username, Email, or Phone</label>
+                    <input type="text" id="login-identifier" required placeholder="e.g. admin or +256770000000" class="w-full p-2.5 border rounded-xl text-xs bg-slate-50 focus:ring-2 dyn-border focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full p-2.5 pr-9 border rounded-xl text-xs bg-slate-50 focus:ring-2 dyn-border focus:outline-none">
+                        <button type="button" onclick="Auth.togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400">
+                            <i id="password-eye-icon" class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-[10px] text-slate-400">Default: <strong>admin</strong> / <strong>password123</strong></span>
+                    <button type="button" onclick="Auth.openForgotModal()" class="text-[11px] text-blue-600 hover:underline font-bold">Forgot Password?</button>
+                </div>
+                <button type="submit" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold text-xs hover:bg-slate-800 shadow flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-right-to-bracket"></i> ACCESS TERMINAL
+                </button>
+            </form>
 
     <!-- Manifest & PWA Data -->
     <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiUE1NUyBNaWNyb2ZpbmFuY2UgTWFuYWdlciIsInNob3J0X25hbWUiOiJQTU1TIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBmMTcyYSIsInRoZW1lX2NvbG9yIjoiIzBmMTcyYSIsInN0YXJ0X3VybCI6Ii4iLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE5oYVhOaVRtbHdkR1Z5ZENna2RYTjBaWEpoYzNSbFpDQXRNVEV3SXlBdk1TQTZNVGd3TWlBd0lEUTBPQzB4TVRRd0xqRXdOaUF3SURFMU1TNHhNakV1TVRjNElEQWlJR1JsWm1GMWJIUWdaR0YwWVd4c2FXNWxjeUl3TURBd0lHWnZjaUF4TWpBd0lEUTBPQzB4TVRRd0xqRXdOaUF3SURFMU1TNHhNakV1TVRjNElpQjRNREl1TVRJdU1UY3dJRFE1TUMweE5qRXVNVEF3SURFd01DMHhOekl1TVRjNElEQWlJSGs5SW1oMGRIQnpPaTh2Y0dkeVlYVnNkR0Z5WlM1amIyMHZiR2x1Wld4bGRHVnpMMk5zWVhOelpYUXZhVzUwT3lCNE1ESXVNVEl1TVRjd0lEUTVNQzB4TmpFdU1UQXdJREV3TUMweE56SXVNVGM0SWlBNE1ESXVNVEl1TVRjd0lEUTVNQzB4TmpFdU1UQXdJREV3TUMweE56SXVNVGM0SWlBd01EQXdpSGNnZENCamJHRnpjejRrSUhKbGMyVjBkRzl5SnlCNE1qQXVNVGN1TlRBZ01qVTJNQ0F4TWpndU1qSXVOVEFnTWpZMElEQXlNRGtnTVRJdU5ERXVORElnTVRZd0lERXlNRGtnTVRJdU5ERXVORElpSUhkb2IyVnRaVzUwY3lCNE1qQXVNVGN1TlRBZ01qVTJNQ0F4TWpndU1qSXVOVEFnTWpZMElEQXlNRGtnTVRJdU5ERXVORElpUGljR0Z6YzNkdmNtUW1QR0p5UEM5emRtY3BQR2NnUEM5emRtY3AlM0QiLCJzaXplcyI6IjUxMng1MTIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0="/>
